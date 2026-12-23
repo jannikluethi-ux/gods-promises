@@ -61,7 +61,7 @@ function okFetch(calls, bodyFor) {
 
   const calls = [];
   const api = load(runtime({ fetch: okFetch(calls) }));
-  assert.deepEqual(JSON.parse(JSON.stringify(api.VERSIONS.map(v => v.id))), ['web', 'asv', 'darby', 'dra']);
+  assert.deepEqual(JSON.parse(JSON.stringify(api.VERSIONS.map(v => v.id))), ['web', 'kjv', 'asv', 'darby', 'dra']);
   const asv = await api.resolveText(nt, 'asv');
   assert.equal(asv.source, 'asv');
   assert.equal(asv.text, 'Distinct asv wording');
@@ -176,15 +176,31 @@ function okFetch(calls, bodyFor) {
   assert.equal(sameChapter[1].text, 'And the earth');
   assert.equal(sameChapter[0].text === 'web-a', false);
 
+  // A saved kjv preference is honored as the selection again; the gate
+  // decides at request time. Denied -> WEB text plus the region note,
+  // preference untouched, and the only request is to /api/kjv.
   const saved = memoryStorage();
   saved.setItem(STORAGE_KEY, 'kjv');
+  const savedSession = memoryStorage();
   const savedCalls = [];
-  const savedApi = load(runtime({ localStorage: saved, fetch: okFetch(savedCalls) }));
-  assert.equal(savedApi.getCurrentId(), 'web');
+  const savedApi = load(runtime({
+    localStorage: saved,
+    sessionStorage: savedSession,
+    fetch: async url => {
+      savedCalls.push(String(url));
+      return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ allowed: false, offline: false, message: 'KJV is not available in your region.' }) };
+    },
+  }));
+  assert.equal(savedApi.getCurrentId(), 'kjv');
   assert.equal(saved.getItem(STORAGE_KEY), 'kjv');
-  assert.match(savedApi.versionLabelForMeta(), /saved Bible version is no longer offered/);
-  assert.equal((await savedApi.resolveText(nt)).text, nt.text);
-  assert.equal(savedCalls.length, 0);
+  assert.match(savedApi.versionLabelForMeta(), /KJV/);
+  const denied = await savedApi.resolveText(nt);
+  assert.equal(denied.text, nt.text);
+  assert.equal(denied.source, 'web');
+  assert.equal(denied.kjvDenied, true);
+  assert.match(denied.note, /KJV is not available in your region/);
+  assert.deepEqual(savedCalls, ['/api/kjv?ids=' + nt.id]);
+  assert.equal(savedSession.length, 0, 'KJV handling never writes session storage');
   const yltSaved = memoryStorage();
   yltSaved.setItem(STORAGE_KEY, 'ylt');
   const yltApi = load(runtime({ localStorage: yltSaved, fetch: okFetch([]) }));

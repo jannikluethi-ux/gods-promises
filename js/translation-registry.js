@@ -4,6 +4,9 @@
  * This registry holds no verse text and builds no request URL.
  * Selection uses enabled entries. An id that is not listed resolves to WEB.
  * A translation production does not offer is omitted, with no text and no request.
+ * KJV is the one gated entry: its text is never bundled and never comes from
+ * bible-api.com. It is served per request by /api/kjv, which allows only the
+ * countries the server gate is configured for (GB, GG, JE, IM always blocked).
  */
 (function (global) {
   "use strict";
@@ -22,6 +25,19 @@
       licenceNotice: "World English Bible. Dedicated to the public domain.",
       territoryPolicy: TERRITORY_UNSPECIFIED,
       offlineAllowed: true,
+      enabled: true,
+      ntOnly: false,
+    }),
+    Object.freeze({
+      id: "kjv",
+      displayName: "King James Version (KJV)",
+      short: "KJV",
+      source: "api/kjv",
+      provider: "kjv-gate",
+      apiTranslation: null,
+      licenceNotice: "King James Version (1769). Public domain outside the United Kingdom. Rights in the Authorized Version in the United Kingdom are vested in the Crown, so the server gate serves it only to allowlisted countries and always blocks GB, GG, JE, IM.",
+      territoryPolicy: Object.freeze({ status: "gated", blocked: Object.freeze(["GB", "GG", "JE", "IM"]) }),
+      offlineAllowed: false,
       enabled: true,
       ntOnly: false,
     }),
@@ -95,7 +111,9 @@
 
   /**
    * The shape the version selector already publishes.
-   * api is the bible-api.com translation parameter, or null for bundled WEB.
+   * api is the bible-api.com translation parameter, or null when the provider
+   * is not bible-api.com (bundled WEB, or the gated /api/kjv provider).
+   * provider carries the registry provider id so callers can tell them apart.
    */
   function legacyVersionList() {
     return enabled().map(function (entry) {
@@ -104,6 +122,7 @@
         label: entry.displayName,
         short: entry.short,
         api: entry.provider === "bible-api" ? entry.apiTranslation : null,
+        provider: entry.provider,
         ntOnly: !!entry.ntOnly,
       };
     });

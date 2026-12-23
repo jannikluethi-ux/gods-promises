@@ -8,7 +8,7 @@ const { createWorld, install } = require('./helpers/fake-supabase');
 
 const ROOT = path.resolve(__dirname, '..');
 const STORAGE_KEY = 'gods-promises-version';
-const REMOVED = 'kjv';
+const GATED = 'kjv';
 const NOTE = 'YLT unavailable, showing WEB.';
 
 function memoryStorage(map = new Map()) {
@@ -101,14 +101,18 @@ function loadStack(context) {
   assert.equal(shown.note, NOTE);
   assert.equal(calls.length, 0);
 
+  // kjv is an enabled registry id again: a saved preference selects it
+  // without any request at load time (the server gate answers only when
+  // text is actually resolved), and the stored value is left untouched.
   const kept = memoryStorage();
-  kept.setItem(STORAGE_KEY, REMOVED);
-  const keptContext = runtime({ localStorage: kept, fetch: async () => { throw new Error('removed id must not be requested'); } });
+  kept.setItem(STORAGE_KEY, GATED);
+  const keptContext = runtime({ localStorage: kept, fetch: async () => { throw new Error('no request at load for a saved preference'); } });
   loadStack(keptContext);
-  assert.equal(keptContext.GodsPromisesVersions.getCurrentId(), 'web');
-  assert.equal(kept.getItem(STORAGE_KEY), REMOVED);
-  keptContext.GodsPromisesVersions.setCurrent(REMOVED);
-  assert.equal(kept.getItem(STORAGE_KEY), REMOVED);
+  assert.equal(keptContext.GodsPromisesVersions.getCurrentId(), 'kjv');
+  assert.equal(kept.getItem(STORAGE_KEY), GATED);
+  keptContext.GodsPromisesVersions.setCurrent(GATED);
+  assert.equal(keptContext.GodsPromisesVersions.getCurrentId(), 'kjv');
+  assert.equal(kept.getItem(STORAGE_KEY), GATED);
 
   const world = createWorld({ confirmEmail: false });
   const profileStorage = memoryStorage();
@@ -144,5 +148,5 @@ function loadStack(context) {
   assert.equal(world.profiles.get(auth.getCurrentUser().id).preferred_bible_version, 'ylt');
   assert.equal(profileContext.GodsPromisesVersions.getCurrentId(), 'asv');
 
-  console.log('translation preference: enabled ids come from the registry; unknown ids and saved ylt or the removed id display WEB without a request');
+  console.log('translation preference: enabled ids come from the registry; unknown ids and saved ylt display WEB without a request; saved kjv selects the gated version');
 })().catch(error => { console.error(error); process.exitCode = 1; });

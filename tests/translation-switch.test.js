@@ -269,7 +269,9 @@ function assertLabel(label, version) {
   assert.match(loaded.select.innerHTML, /value="asv"/);
   assert.match(loaded.select.innerHTML, /value="darby"/);
   assert.match(loaded.select.innerHTML, /value="dra"/);
-  assert.equal(/kjv|ylt|king james|young/i.test(loaded.select.innerHTML), false);
+  assert.match(loaded.select.innerHTML, /value="kjv"/);
+  assert.match(loaded.select.innerHTML, /King James Version \(KJV\)/);
+  assert.equal(/ylt|young/i.test(loaded.select.innerHTML), false);
 
   const root = rich('div');
   const cards = passages.map(passage => {

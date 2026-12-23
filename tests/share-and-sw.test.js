@@ -34,7 +34,7 @@ function pngSize(buffer) {
   assert.equal(bypassRequest(new URL(origin + "/_vercel/insights/script.js"), "GET", origin), true);
   assert.equal(bypassRequest(new URL(origin + "/"), "GET", origin), false);
   assert.equal(bypassRequest(new URL(origin + "/promises-data.js"), "GET", origin), false);
-  assert.equal(CACHE, "hpd-shell-v9");
+  assert.equal(CACHE, "hpd-shell-v10");
   assert.ok(SHELL.includes("/js/scripture-books.js"));
   assert.ok(SHELL.includes("/js/translation-registry.js"));
   assert.ok(SHELL.includes("/js/scripture-text.js"));

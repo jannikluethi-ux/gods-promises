@@ -3,9 +3,14 @@
  * Young's Literal Translation is not offered:
  * bible-api.com no longer serves it, so a saved "ylt" preference shows WEB
  * and a notice, and is not requested. That saved id stays in storage until the reader picks an offered version.
- * A legacy stored id does the same and is not requested. A selected
+ * An unknown stored id does the same and is not requested. A selected
  * translation is never replaced with WEB text. Douay-Rheims Psalms use
  * different numbers, so those passages are not shown as Douay-Rheims.
+ * King James is offered again, but gated: its text comes only from the
+ * site's own /api/kjv endpoint. When that endpoint denies the request
+ * (region not allowed), cards show the WEB text together with the note
+ * "KJV is not available in your region" - the saved kjv preference stays
+ * stored, and the substitution is never silent.
  */
 (function (global) {
   "use strict";
@@ -22,35 +27,20 @@
   /** Offered versions. Enabled ids come from the translation registry. */
   var VERSIONS = registryApi().legacyVersionList();
 
-  /** Legacy id kept only so a saved preference can be recognized and not requested. */
-  var REMOVED_VERSION_ID = "kjv";
   /** bible-api.com stopped serving this id. Not offered and not requested. */
   var UNAVAILABLE_VERSION_ID = "ylt";
   var UNAVAILABLE_NOTE = "YLT unavailable, showing WEB.";
-  var REMOVED_NOTE = "A saved Bible version is no longer offered. Showing the World English Bible (WEB).";
+  var KJV_UNAVAILABLE_NOTE = "KJV is not available in your region.";
   var unavailableFallback = false;
-  var removedNotice = false;
   var currentId = "web";
   /** @type {Array<function(string): void>} */
   var listeners = [];
-
-  function isRemovedVersion(id) {
-    var token = String(id == null ? "" : id).trim().toLowerCase();
-    if (token === REMOVED_VERSION_ID) return true;
-    try {
-      token = decodeURIComponent(token.replace(/\+/g, " ")).trim().toLowerCase();
-    } catch (e) {
-      return false;
-    }
-    return token === REMOVED_VERSION_ID;
-  }
 
   function isUnavailableVersion(id) {
     return String(id == null ? "" : id).trim().toLowerCase() === UNAVAILABLE_VERSION_ID;
   }
 
   function getVersionMeta(id) {
-    if (isRemovedVersion(id)) return VERSIONS[0];
     for (var i = 0; i < VERSIONS.length; i++) {
       if (VERSIONS[i].id === id) return VERSIONS[i];
     }
@@ -60,11 +50,7 @@
   function loadStored() {
     try {
       var stored = localStorage.getItem(STORAGE_KEY);
-      // Display WEB. Do not write storage: a saved legacy or unavailable id must stay as stored.
-      if (isRemovedVersion(stored)) {
-        removedNotice = true;
-        return "web";
-      }
+      // Display WEB. Do not write storage: a saved unavailable id must stay as stored.
       if (isUnavailableVersion(stored)) {
         unavailableFallback = true;
         return "web";
@@ -140,16 +126,6 @@
   }
 
   function setCurrent(id) {
-    // A legacy or crafted id displays WEB and must not rewrite localStorage or the profile.
-    if (isRemovedVersion(id)) {
-      removedNotice = true;
-      if (currentId !== "web") {
-        currentId = "web";
-        notifyListeners();
-      }
-      syncUnavailableUi();
-      return "web";
-    }
     // Saved YLT displays WEB and must not be requested or written back as "ylt".
     if (isUnavailableVersion(id)) {
       unavailableFallback = true;
@@ -164,7 +140,6 @@
     if (next === currentId && !unavailableFallback) return currentId;
     var changed = next !== currentId;
     unavailableFallback = false;
-    removedNotice = false;
     currentId = next;
     persist(currentId);
     if (changed) notifyListeners();
@@ -183,7 +158,6 @@
 
   function activeFallbackNote() {
     if (unavailableFallback) return UNAVAILABLE_NOTE;
-    if (removedNotice) return REMOVED_NOTE;
     return "";
   }
 
@@ -199,18 +173,12 @@
     var explicit = versionId != null && versionId !== "";
     var vid = explicit ? versionId : currentId;
     var webText = p && p.text ? String(p.text) : "";
-    if (isRemovedVersion(vid)) {
-      return Promise.resolve({ text: webText, source: "web" });
-    }
     if (isUnavailableVersion(vid) || (!explicit && unavailableFallback)) {
       return Promise.resolve({ text: webText, source: "web", note: UNAVAILABLE_NOTE });
     }
-    if (!explicit && removedNotice) {
-      return Promise.resolve({ text: webText, source: "web", note: REMOVED_NOTE });
-    }
     var meta = getVersionMeta(vid);
 
-    if (!meta.api || isRemovedVersion(meta.id) || isRemovedVersion(meta.api) || isUnavailableVersion(meta.api)) {
+    if (meta.id === "web" || isUnavailableVersion(meta.api)) {
       return Promise.resolve({ text: webText, source: "web" });
     }
     var textApi = global.GodsPromisesScriptureText;
@@ -320,7 +288,7 @@
         block.insertAdjacentElement("afterend", noteEl);
       }
 
-      if (!meta.api) {
+      if (!meta.api && meta.provider !== "kjv-gate") {
         // Drop the in-flight token so a late ASV/Darby/DRA response cannot
         // replace catalog text after the reader has returned to WEB.
         block.removeAttribute("data-hydrate-token");
@@ -347,6 +315,18 @@
       function apply(result) {
         if (!current()) return;
         if (getCurrentId() !== meta.id) return;
+        if (result && result.kjvDenied) {
+          // The gate denied KJV for this region: show the catalog text and
+          // say so on the card. The kjv preference itself stays selected
+          // and stored; only the passage text falls back, never silently.
+          block.classList.remove("card-text--loading");
+          block.classList.remove("card-text--message");
+          block.removeAttribute("aria-busy");
+          block.textContent = p.text || "";
+          noteEl.hidden = false;
+          noteEl.textContent = result.note || KJV_UNAVAILABLE_NOTE;
+          return;
+        }
         if (!result || (result.source && result.source !== meta.id)) return;
         block.classList.remove("card-text--loading");
         block.removeAttribute("aria-busy");
@@ -391,9 +371,7 @@
 
   function fillSelect(select) {
     if (!select) return;
-    var html = VERSIONS.filter(function (v) {
-      return !isRemovedVersion(v.id) && !isRemovedVersion(v.api);
-    }).map(function (v) {
+    var html = VERSIONS.map(function (v) {
       return (
         '<option value="' +
         escapeHtml(v.id) +
@@ -403,7 +381,7 @@
       );
     }).join("");
     select.innerHTML = html;
-    select.value = isRemovedVersion(currentId) ? "web" : currentId;
+    select.value = currentId;
     ensureUnavailableNote(select);
     syncUnavailableUi();
   }
@@ -412,6 +390,7 @@
     var notice = activeFallbackNote();
     if (notice) return "WEB · " + notice;
     var m = getCurrent();
+    if (m.id === "kjv") return "KJV · where the gate allows it";
     return m.short + " · public domain";
   }
 

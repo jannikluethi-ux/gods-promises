@@ -133,13 +133,14 @@ const OT_NAMES = [
   assert.equal(supplement.usfm, 'DEU');
 
   assert.equal(registry.DEFAULT_ID, 'web');
-  assert.deepEqual(plain(registry.enabled().map(entry => entry.id)), ['web', 'asv', 'darby', 'dra']);
-  assert.deepEqual(plain(registry.list().map(entry => entry.id)), ['web', 'asv', 'darby', 'dra']);
+  assert.deepEqual(plain(registry.enabled().map(entry => entry.id)), ['web', 'kjv', 'asv', 'darby', 'dra']);
+  assert.deepEqual(plain(registry.list().map(entry => entry.id)), ['web', 'kjv', 'asv', 'darby', 'dra']);
   assert.deepEqual(plain(registry.legacyVersionList()), [
-    { id: 'web', label: 'World English Bible (WEB)', short: 'WEB', api: null, ntOnly: false },
-    { id: 'asv', label: 'American Standard Version (ASV)', short: 'ASV', api: 'asv', ntOnly: false },
-    { id: 'darby', label: 'Darby Translation (DBY)', short: 'DBY', api: 'darby', ntOnly: false },
-    { id: 'dra', label: 'Douay-Rheims (DRA)', short: 'DRA', api: 'dra', ntOnly: false },
+    { id: 'web', label: 'World English Bible (WEB)', short: 'WEB', api: null, provider: 'catalog', ntOnly: false },
+    { id: 'kjv', label: 'King James Version (KJV)', short: 'KJV', api: null, provider: 'kjv-gate', ntOnly: false },
+    { id: 'asv', label: 'American Standard Version (ASV)', short: 'ASV', api: 'asv', provider: 'bible-api', ntOnly: false },
+    { id: 'darby', label: 'Darby Translation (DBY)', short: 'DBY', api: 'darby', provider: 'bible-api', ntOnly: false },
+    { id: 'dra', label: 'Douay-Rheims (DRA)', short: 'DRA', api: 'dra', provider: 'bible-api', ntOnly: false },
   ]);
 
   const required = [
@@ -150,8 +151,14 @@ const OT_NAMES = [
     assert.deepEqual(plain(Object.keys(entry).sort()), required.slice().sort(), entry.id);
     assert.equal(Object.isFrozen(entry), true, entry.id);
     assert.equal(entry.enabled, true, entry.id);
-    assert.deepEqual(plain(entry.territoryPolicy), { status: 'unspecified' });
-    assert.deepEqual(plain(Object.keys(entry.territoryPolicy)), ['status']);
+    if (entry.id === 'kjv') {
+      // The one gated entry: the gate, not the registry, decides per request.
+      assert.deepEqual(plain(entry.territoryPolicy), { status: 'gated', blocked: ['GB', 'GG', 'JE', 'IM'] });
+      assert.deepEqual(plain(Object.keys(entry.territoryPolicy)), ['status', 'blocked']);
+    } else {
+      assert.deepEqual(plain(entry.territoryPolicy), { status: 'unspecified' });
+      assert.deepEqual(plain(Object.keys(entry.territoryPolicy)), ['status']);
+    }
     assert.equal(typeof entry.licenceNotice, 'string');
     assert.ok(entry.licenceNotice.length > 0);
     assert.equal(/https?:\/\//.test(entry.licenceNotice), false, entry.id);
@@ -172,6 +179,12 @@ const OT_NAMES = [
     assert.equal(entry.offlineAllowed, false);
     assert.equal(entry.ntOnly, false);
   }
+  const kjv = registry.get('kjv');
+  assert.equal(kjv.provider, 'kjv-gate');
+  assert.equal(kjv.source, 'api/kjv');
+  assert.equal(kjv.apiTranslation, null, 'KJV never goes through bible-api.com');
+  assert.equal(kjv.offlineAllowed, false);
+  assert.equal(kjv.ntOnly, false);
   assert.equal(registry.get('ylt'), null);
   assert.equal(registry.isEnabled('ylt'), false);
   assert.equal(registry.isEnabled('WEB'), false);
@@ -196,7 +209,7 @@ const OT_NAMES = [
     assert.equal(exported.includes(name), false, name);
   }
 
-  for (const relative of ['js/scripture-books.js', 'js/scripture-ref.js', 'js/translation-registry.js']) {
+  for (const relative of ['js/scripture-books.js', 'js/scripture-ref.js']) {
     const source = fs.readFileSync(path.join(ROOT, relative), 'utf8');
     assert.equal(/kjv/i.test(source), false, relative);
     assert.equal(/king james/i.test(source), false, relative);
@@ -205,6 +218,13 @@ const OT_NAMES = [
     assert.equal(/ylt/i.test(source), false, relative);
     assert.equal(/young/i.test(source), false, relative);
   }
+  // The registry names KJV only as the gated entry: no verse text, no
+  // bible-api.com parameter for it, and the blocked territories are listed.
+  const registrySource = fs.readFileSync(path.join(ROOT, 'js/translation-registry.js'), 'utf8');
+  assert.match(registrySource, /id: "kjv"/);
+  assert.match(registrySource, /provider: "kjv-gate"/);
+  assert.equal(/translation=kjv/i.test(registrySource), false);
+  assert.equal(/ylt/i.test(registrySource), false);
 
-  console.log('translation registry: 66 book codes; 1188 passage ids unchanged; enabled translations web, asv, darby, dra');
+  console.log('translation registry: 66 book codes; 1188 passage ids unchanged; enabled translations web, kjv (gated), asv, darby, dra');
 })();

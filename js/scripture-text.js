@@ -5,6 +5,11 @@
  * same chapter share one chapter request. Requests are deduped, and at most
  * 12 requests go out per 30 seconds. A failed or mismatched response is not
  * replaced with catalog text. Douay-Rheims Psalms are withheld and not requested.
+ * KJV is the exception: it loads only from the site's own gated endpoint
+ * /api/kjv (one passage id per request, in-memory cache only, never written
+ * to session storage). When the gate denies the request the result is the
+ * catalog WEB text flagged kjvDenied, with the region note - never a silent
+ * substitution, and never a bible-api.com request.
  * Card rendering calls this through resolveText. Loading, retry, and visibility
  * stay in js/bible-versions.js.
  */
@@ -43,7 +48,64 @@
 
   function usesNetwork(versionId) {
     var entry = translationEntry(versionId);
-    return !!(entry && entry.provider === "bible-api" && entry.apiTranslation);
+    if (!entry) return false;
+    if (entry.provider === "kjv-gate") return true;
+    return !!(entry.provider === "bible-api" && entry.apiTranslation);
+  }
+
+  var KJV_UNAVAILABLE = "KJV is not available in your region.";
+  var KJV_ENDPOINT = "/api/kjv";
+  /** @type {Map<string, string>} KJV text lives in memory only. */
+  var kjvMemory = new Map();
+  /** @type {Map<string, Promise<object>>} */
+  var kjvInflight = new Map();
+
+  function kjvDeniedResult(entry, passage) {
+    return {
+      text: catalogText(passage),
+      source: "web",
+      note: KJV_UNAVAILABLE,
+      kjvDenied: true,
+    };
+  }
+
+  function resolveKjv(passage, entry) {
+    if (!passage || !passage.id) {
+      return Promise.resolve(failureResult(entry, entry.short + " text couldn't load right now."));
+    }
+    var key = cacheKey(entry.id, passage);
+    if (kjvMemory.has(key)) {
+      return Promise.resolve({ text: kjvMemory.get(key), source: entry.id });
+    }
+    if (kjvInflight.has(key)) return kjvInflight.get(key);
+    var request;
+    try {
+      request = fetch(KJV_ENDPOINT + "?ids=" + encodeURIComponent(passage.id), {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+    } catch (e) {
+      request = Promise.reject(e);
+    }
+    var promise = Promise.resolve(request)
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error("HTTP " + (res && res.status));
+        return res.json();
+      })
+      .then(function (body) {
+        if (!body || body.allowed !== true) return kjvDeniedResult(entry, passage);
+        var raw = body.passages && typeof body.passages[passage.id] === "string" ? body.passages[passage.id] : "";
+        var text = normalizeApiText(raw);
+        if (!text) return failureResult(entry, entry.short + " text couldn't load right now.");
+        kjvMemory.set(key, text);
+        return { text: text, source: entry.id };
+      })
+      .catch(function () {
+        return failureResult(entry, entry.short + " text couldn't load right now.");
+      });
+    kjvInflight.set(key, promise);
+    promise.then(function () { kjvInflight.delete(key); }, function () { kjvInflight.delete(key); });
+    return promise;
   }
 
   function bookCode(name) {
@@ -267,6 +329,9 @@
     var entry = translationEntry(versionId);
     if (!usesNetwork(versionId)) {
       return Promise.resolve({ text: catalogText(passage), source: "web" });
+    }
+    if (entry.provider === "kjv-gate") {
+      return resolveKjv(passage, entry);
     }
     if (entry.id === "dra" && passage && sameBook(passage.book, "Psalms")) {
       return Promise.resolve(draPsalmResult(entry));
