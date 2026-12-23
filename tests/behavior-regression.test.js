@@ -305,7 +305,7 @@ async function versions(directory, data) {
   load(context, 'js/scripture-text.js');
   load(context, 'js/bible-versions.js');
   const api = context.GodsPromisesVersions;
-  assert.deepEqual(plain(api.VERSIONS.map(v => v.id)), ['web', 'asv', 'darby', 'dra']);
+  assert.deepEqual(plain(api.VERSIONS.map(v => v.id)), ['web', 'kjv', 'asv', 'darby', 'dra']);
   assert.equal(calls.length, 0, 'Translations must not fetch on load');
   const ot = data.promises.find(p => p.book === 'Genesis');
   const nt = data.promises.find(p => p.book === 'John');
@@ -348,7 +348,8 @@ async function versions(directory, data) {
   assert.equal(api.getCurrentId(), 'web');
   unsubscribe();
   api.setCurrent('kjv');
-  assert.deepEqual(changes, ['asv', 'web']);
+  assert.equal(api.getCurrentId(), 'kjv', 'KJV is an offered version again (gated at request time)');
+  assert.deepEqual(changes, ['asv', 'web'], 'unsubscribed listener sees nothing after unsubscribe');
   fail = true;
   const failed = await api.resolveText(ot, 'darby');
   assert.equal(failed.text, '');

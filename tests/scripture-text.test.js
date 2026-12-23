@@ -55,6 +55,7 @@ const psalm = {
   const versions = context.GodsPromisesVersions;
   const text = context.GodsPromisesScriptureText;
   assert.equal(text.usesNetwork('web'), false);
+  assert.equal(text.usesNetwork('kjv'), true, 'KJV loads from the gated endpoint');
   assert.equal(text.usesNetwork('asv'), true);
   assert.equal(text.usesNetwork('ylt'), false);
   assert.equal(text.catalogText(john), john.text);
@@ -92,7 +93,8 @@ const psalm = {
   assert.equal(outage.text === john.text, false);
 
   const source = fs.readFileSync(path.join(ROOT, 'js/scripture-text.js'), 'utf8');
-  assert.equal(/kjv/i.test(source), false);
+  assert.equal(source.includes('/api/kjv'), true, 'KJV provider targets the gated endpoint');
+  assert.equal(/translation=kjv/i.test(source), false, 'KJV never becomes a bible-api.com parameter');
   assert.equal(/ylt/i.test(source), false);
   assert.equal(source.includes('https://bible-api.com/'), true);
 
