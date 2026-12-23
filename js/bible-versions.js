@@ -1,107 +1,56 @@
 /**
- * Public-domain Bible version selection + client-side fetch from bible-api.com.
- * WEB text is embedded in the catalog (offline-first). Other PD translations
- * load on demand and cache in memory + sessionStorage.
+ * Bible version selection. Passage text is loaded by js/scripture-text.js.
+ * Young's Literal Translation is not offered:
+ * bible-api.com no longer serves it, so a saved "ylt" preference shows WEB
+ * and a notice, and is not requested. That saved id stays in storage until the reader picks an offered version.
+ * A legacy stored id does the same and is not requested. A selected
+ * translation is never replaced with WEB text. Douay-Rheims Psalms use
+ * different numbers, so those passages are not shown as Douay-Rheims.
  */
 (function (global) {
   "use strict";
 
   var STORAGE_KEY = "gods-promises-version";
-  var CACHE_PREFIX = "gods-promises-verse:";
-  var API_BASE = "https://bible-api.com/";
+  function registryApi() {
+    var registry = global.GodsPromisesTranslations;
+    if (!registry || typeof registry.legacyVersionList !== "function" || typeof registry.resolvePreference !== "function" || typeof registry.isEnabled !== "function") {
+      throw new Error("Translation registry did not load.");
+    }
+    return registry;
+  }
 
-  /** @type {{ id: string, label: string, short: string, api: string|null, ntOnly?: boolean }[]} */
-  var VERSIONS = [
-    {
-      id: "web",
-      label: "World English Bible (WEB)",
-      short: "WEB",
-      api: null, // local catalog text
-    },
-    {
-      id: "kjv",
-      label: "King James Version (KJV)",
-      short: "KJV",
-      api: "kjv",
-    },
-    {
-      id: "asv",
-      label: "American Standard Version (ASV)",
-      short: "ASV",
-      api: "asv",
-    },
-    {
-      id: "ylt",
-      label: "Young's Literal Translation (YLT)",
-      short: "YLT",
-      api: "ylt",
-      ntOnly: true,
-    },
-    {
-      id: "darby",
-      label: "Darby Translation (DBY)",
-      short: "DBY",
-      api: "darby",
-    },
-    {
-      id: "dra",
-      label: "Douay-Rheims (DRA)",
-      short: "DRA",
-      api: "dra",
-    },
-  ];
+  /** Offered versions. Enabled ids come from the translation registry. */
+  var VERSIONS = registryApi().legacyVersionList();
 
-  var OT_BOOKS = {
-    Genesis: 1,
-    Exodus: 1,
-    Leviticus: 1,
-    Numbers: 1,
-    Deuteronomy: 1,
-    Joshua: 1,
-    Judges: 1,
-    Ruth: 1,
-    "1 Samuel": 1,
-    "2 Samuel": 1,
-    "1 Kings": 1,
-    "2 Kings": 1,
-    "1 Chronicles": 1,
-    "2 Chronicles": 1,
-    Ezra: 1,
-    Nehemiah: 1,
-    Esther: 1,
-    Job: 1,
-    Psalms: 1,
-    Proverbs: 1,
-    Ecclesiastes: 1,
-    "Song of Solomon": 1,
-    Isaiah: 1,
-    Jeremiah: 1,
-    Lamentations: 1,
-    Ezekiel: 1,
-    Daniel: 1,
-    Hosea: 1,
-    Joel: 1,
-    Amos: 1,
-    Obadiah: 1,
-    Jonah: 1,
-    Micah: 1,
-    Nahum: 1,
-    Habakkuk: 1,
-    Zephaniah: 1,
-    Haggai: 1,
-    Zechariah: 1,
-    Malachi: 1,
-  };
-
-  /** @type {Map<string, string>} */
-  var memoryCache = new Map();
-  /** @type {Map<string, Promise<{ text: string, source: string, note?: string }>>} */
-  var inflight = new Map();
+  /** Legacy id kept only so a saved preference can be recognized and not requested. */
+  var REMOVED_VERSION_ID = "kjv";
+  /** bible-api.com stopped serving this id. Not offered and not requested. */
+  var UNAVAILABLE_VERSION_ID = "ylt";
+  var UNAVAILABLE_NOTE = "YLT unavailable, showing WEB.";
+  var REMOVED_NOTE = "A saved Bible version is no longer offered. Showing the World English Bible (WEB).";
+  var unavailableFallback = false;
+  var removedNotice = false;
   var currentId = "web";
   /** @type {Array<function(string): void>} */
   var listeners = [];
 
+  function isRemovedVersion(id) {
+    var token = String(id == null ? "" : id).trim().toLowerCase();
+    if (token === REMOVED_VERSION_ID) return true;
+    try {
+      token = decodeURIComponent(token.replace(/\+/g, " ")).trim().toLowerCase();
+    } catch (e) {
+      return false;
+    }
+    return token === REMOVED_VERSION_ID;
+  }
+
+  function isUnavailableVersion(id) {
+    return String(id == null ? "" : id).trim().toLowerCase() === UNAVAILABLE_VERSION_ID;
+  }
+
   function getVersionMeta(id) {
+    if (isRemovedVersion(id)) return VERSIONS[0];
     for (var i = 0; i < VERSIONS.length; i++) {
       if (VERSIONS[i].id === id) return VERSIONS[i];
     }
@@ -111,7 +60,16 @@
   function loadStored() {
     try {
       var stored = localStorage.getItem(STORAGE_KEY);
-      if (stored && getVersionMeta(stored).id === stored) return stored;
+      // Display WEB. Do not write storage: a saved legacy or unavailable id must stay as stored.
+      if (isRemovedVersion(stored)) {
+        removedNotice = true;
+        return "web";
+      }
+      if (isUnavailableVersion(stored)) {
+        unavailableFallback = true;
+        return "web";
+      }
+      if (stored && registryApi().isEnabled(stored)) return stored;
     } catch (e) {
       /* ignore */
     }
@@ -124,6 +82,8 @@
     } catch (e) {
       /* ignore */
     }
+    var auth = global.GodsPromisesAuth;
+    if (auth && typeof auth.syncBibleVersion === "function") auth.syncBibleVersion(id);
   }
 
   function getCurrentId() {
@@ -134,11 +94,7 @@
     return getVersionMeta(currentId);
   }
 
-  function setCurrent(id) {
-    var meta = getVersionMeta(id);
-    if (meta.id === currentId) return currentId;
-    currentId = meta.id;
-    persist(currentId);
+  function notifyListeners() {
     for (var i = 0; i < listeners.length; i++) {
       try {
         listeners[i](currentId);
@@ -146,6 +102,73 @@
         console.error(e);
       }
     }
+  }
+
+  function ensureUnavailableNote(select) {
+    if (!select || !select.parentNode || typeof document === "undefined" || !document.createElement) return;
+    var note = null;
+    if (typeof select.parentNode.querySelector === "function") {
+      note = select.parentNode.querySelector(".version-unavailable-note");
+    }
+    if (!note) {
+      note = document.createElement("span");
+      note.className = "version-unavailable-note";
+      note.setAttribute("role", "status");
+      if (typeof select.insertAdjacentElement !== "function") return;
+      select.insertAdjacentElement("afterend", note);
+    }
+    var notice = activeFallbackNote();
+    if (notice) {
+      note.hidden = false;
+      note.textContent = notice;
+    } else {
+      note.hidden = true;
+      note.textContent = "";
+    }
+  }
+
+  function syncUnavailableUi() {
+    if (typeof document === "undefined" || !document || typeof document.getElementById !== "function") return;
+    var label = document.getElementById("version-meta-label");
+    if (label) label.textContent = versionLabelForMeta();
+    if (typeof document.querySelectorAll !== "function") return;
+    var selects = document.querySelectorAll("#version-filter");
+    for (var i = 0; i < selects.length; i++) {
+      ensureUnavailableNote(selects[i]);
+      if (selects[i].value !== currentId) selects[i].value = currentId;
+    }
+  }
+
+  function setCurrent(id) {
+    // A legacy or crafted id displays WEB and must not rewrite localStorage or the profile.
+    if (isRemovedVersion(id)) {
+      removedNotice = true;
+      if (currentId !== "web") {
+        currentId = "web";
+        notifyListeners();
+      }
+      syncUnavailableUi();
+      return "web";
+    }
+    // Saved YLT displays WEB and must not be requested or written back as "ylt".
+    if (isUnavailableVersion(id)) {
+      unavailableFallback = true;
+      if (currentId !== "web") {
+        currentId = "web";
+        notifyListeners();
+      }
+      syncUnavailableUi();
+      return "web";
+    }
+    var next = registryApi().resolvePreference(id);
+    if (next === currentId && !unavailableFallback) return currentId;
+    var changed = next !== currentId;
+    unavailableFallback = false;
+    removedNotice = false;
+    currentId = next;
+    persist(currentId);
+    if (changed) notifyListeners();
+    syncUnavailableUi();
     return currentId;
   }
 
@@ -158,137 +181,43 @@
     };
   }
 
-  function isOtBook(book) {
-    return !!OT_BOOKS[book];
-  }
-
-  function buildApiPath(p) {
-    var book = p.book || "";
-    var chapter = p.chapter;
-    var start = p.verseStart;
-    var end = p.verseEnd;
-    if (!book || chapter == null || start == null) return "";
-    var ref = book + " " + chapter + ":" + start;
-    if (end != null && end !== start) ref += "-" + end;
-    return encodeURIComponent(ref);
-  }
-
-  function cacheKey(versionId, p) {
-    return (
-      versionId +
-      "|" +
-      (p.id || "") +
-      "|" +
-      (p.book || "") +
-      "|" +
-      p.chapter +
-      ":" +
-      p.verseStart +
-      "-" +
-      (p.verseEnd != null ? p.verseEnd : p.verseStart)
-    );
-  }
-
-  function readSession(key) {
-    try {
-      return sessionStorage.getItem(CACHE_PREFIX + key);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function writeSession(key, text) {
-    try {
-      sessionStorage.setItem(CACHE_PREFIX + key, text);
-    } catch (e) {
-      /* quota — ignore */
-    }
-  }
-
-  function normalizeApiText(raw) {
-    return String(raw || "")
-      .replace(/\r\n/g, "\n")
-      .replace(/[ \t]+\n/g, "\n")
-      .replace(/\n+/g, " ")
-      .replace(/[ \t]{2,}/g, " ")
-      .trim();
+  function activeFallbackNote() {
+    if (unavailableFallback) return UNAVAILABLE_NOTE;
+    if (removedNotice) return REMOVED_NOTE;
+    return "";
   }
 
   /**
    * Resolve scripture text for a promise in the selected (or given) version.
-   * Never invents text: WEB uses catalog; others come from bible-api.com.
+   * WEB uses the catalog. Another translation is shown only when bible-api.com
+   * returns that translation for the same book, chapter, and verses.
    * @param {object} p
    * @param {string} [versionId]
-   * @returns {Promise<{ text: string, source: string, note?: string, loading?: boolean }>}
+   * @returns {Promise<{ text: string, source: string, note?: string, error?: boolean, withheld?: boolean }>}
    */
   function resolveText(p, versionId) {
-    var vid = versionId || currentId;
-    var meta = getVersionMeta(vid);
+    var explicit = versionId != null && versionId !== "";
+    var vid = explicit ? versionId : currentId;
     var webText = p && p.text ? String(p.text) : "";
-
-    if (!meta.api) {
+    if (isRemovedVersion(vid)) {
       return Promise.resolve({ text: webText, source: "web" });
     }
-
-    if (meta.ntOnly && p && isOtBook(p.book)) {
-      return Promise.resolve({
-        text: webText,
-        source: "web",
-        note: meta.short + " covers the New Testament only — showing WEB.",
-      });
+    if (isUnavailableVersion(vid) || (!explicit && unavailableFallback)) {
+      return Promise.resolve({ text: webText, source: "web", note: UNAVAILABLE_NOTE });
     }
-
-    var key = cacheKey(meta.id, p);
-    if (memoryCache.has(key)) {
-      return Promise.resolve({
-        text: memoryCache.get(key),
-        source: meta.id,
-      });
+    if (!explicit && removedNotice) {
+      return Promise.resolve({ text: webText, source: "web", note: REMOVED_NOTE });
     }
-    var sessionHit = readSession(key);
-    if (sessionHit) {
-      memoryCache.set(key, sessionHit);
-      return Promise.resolve({ text: sessionHit, source: meta.id });
+    var meta = getVersionMeta(vid);
+
+    if (!meta.api || isRemovedVersion(meta.id) || isRemovedVersion(meta.api) || isUnavailableVersion(meta.api)) {
+      return Promise.resolve({ text: webText, source: "web" });
     }
-
-    if (inflight.has(key)) return inflight.get(key);
-
-    var path = buildApiPath(p);
-    if (!path) {
-      return Promise.resolve({
-        text: webText,
-        source: "web",
-        note: "Could not load " + meta.short + " — showing WEB.",
-      });
+    var textApi = global.GodsPromisesScriptureText;
+    if (!textApi || typeof textApi.resolve !== "function") {
+      return Promise.resolve({ text: "", source: meta.id, note: meta.short + " text couldn't load right now.", error: true });
     }
-
-    var url = API_BASE + path + "?translation=" + encodeURIComponent(meta.api);
-    var promise = fetch(url)
-      .then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      })
-      .then(function (data) {
-        if (!data || data.error) throw new Error(data && data.error ? data.error : "not found");
-        var text = normalizeApiText(data.text);
-        if (!text) throw new Error("empty");
-        memoryCache.set(key, text);
-        writeSession(key, text);
-        return { text: text, source: meta.id };
-      })
-      .catch(function () {
-        return {
-          text: webText,
-          source: "web",
-          note: "Could not load " + meta.short + " — showing WEB.",
-        };
-      })
-      .finally(function () {
-        inflight.delete(key);
-      });
-
-    inflight.set(key, promise);
-    return promise;
+    return textApi.resolve(p, meta.id);
   }
 
   function escapeHtml(str) {
@@ -299,14 +228,75 @@
       .replace(/"/g, "&quot;");
   }
 
+  function actionButton(action, label) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn-secondary btn-compact version-action";
+    button.setAttribute("data-version-action", action);
+    button.textContent = label;
+    return button;
+  }
+
+  function cardIsVisible(card) {
+    if (typeof IntersectionObserver !== "function" || !card.getBoundingClientRect) return true;
+    var rect = card.getBoundingClientRect();
+    var height = typeof window !== "undefined" && window.innerHeight ? window.innerHeight : 800;
+    return rect.bottom >= -200 && rect.top <= height + 200;
+  }
+
+  function whenCardVisible(card) {
+    return new Promise(function (resolve) {
+      if (cardIsVisible(card)) {
+        resolve();
+        return;
+      }
+      var observer = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (!entries[i].isIntersecting) continue;
+          observer.disconnect();
+          resolve();
+          return;
+        }
+      }, { rootMargin: "200px 0px" });
+      observer.observe(card);
+    });
+  }
+
   /**
    * After cards are in the DOM, swap .card-text to the selected version.
+   * Off-screen passages wait to be visible before a request. WEB text is not
+   * left in place while another translation is selected.
    * @param {ParentNode} root
    * @param {object[]} promises list of promise objects currently shown
    */
   function hydrateCards(root, promises) {
     if (!root) return Promise.resolve();
     var list = Array.isArray(promises) ? promises : [];
+    root.__versionList = list;
+    if (!root.__versionActions && typeof root.addEventListener === "function") {
+      root.__versionActions = true;
+      root.addEventListener("click", function (event) {
+        var target = event.target;
+        if (!target || typeof target.closest !== "function") return;
+        var button = target.closest("[data-version-action]");
+        if (!button) return;
+        event.preventDefault();
+        var action = button.getAttribute("data-version-action");
+        if (action === "web") {
+          setCurrent("web");
+          hydrateCards(root, root.__versionList || []);
+          return;
+        }
+        if (action === "retry") {
+          var card = target.closest(".card");
+          var retryId = card && card.getAttribute("data-id");
+          var rows = root.__versionList || [];
+          var again = null;
+          for (var i = 0; i < rows.length; i++) if (rows[i] && rows[i].id === retryId) again = rows[i];
+          if (again) hydrateCards(root, rows);
+        }
+      });
+    }
     var byId = new Map();
     for (var i = 0; i < list.length; i++) {
       if (list[i] && list[i].id) byId.set(list[i].id, list[i]);
@@ -331,34 +321,69 @@
       }
 
       if (!meta.api) {
+        // Drop the in-flight token so a late ASV/Darby/DRA response cannot
+        // replace catalog text after the reader has returned to WEB.
+        block.removeAttribute("data-hydrate-token");
+        var fallback = activeFallbackNote();
         block.textContent = p.text || "";
         block.classList.remove("card-text--loading");
-        noteEl.hidden = true;
-        noteEl.textContent = "";
+        block.classList.remove("card-text--message");
+        block.removeAttribute("aria-busy");
+        if (fallback) {
+          noteEl.hidden = false;
+          noteEl.textContent = fallback;
+        } else {
+          noteEl.hidden = true;
+          noteEl.textContent = "";
+        }
         return;
       }
 
-      block.classList.add("card-text--loading");
-      block.setAttribute("aria-busy", "true");
       var token = String(Date.now()) + "-" + Math.random();
       block.setAttribute("data-hydrate-token", token);
-
-      jobs.push(
-        resolveText(p, meta.id).then(function (result) {
-          if (block.getAttribute("data-hydrate-token") !== token) return;
-          if (!block.isConnected) return;
-          block.textContent = result.text;
-          block.classList.remove("card-text--loading");
-          block.removeAttribute("aria-busy");
-          if (result.note) {
-            noteEl.hidden = false;
-            noteEl.textContent = result.note;
-          } else {
-            noteEl.hidden = true;
-            noteEl.textContent = "";
-          }
-        })
-      );
+      function current() {
+        return block.getAttribute("data-hydrate-token") === token && block.isConnected !== false;
+      }
+      function apply(result) {
+        if (!current()) return;
+        if (getCurrentId() !== meta.id) return;
+        if (!result || (result.source && result.source !== meta.id)) return;
+        block.classList.remove("card-text--loading");
+        block.removeAttribute("aria-busy");
+        if (result.error || result.withheld) {
+          block.textContent = result.note || "";
+          block.classList.add("card-text--message");
+          noteEl.hidden = false;
+          noteEl.textContent = "";
+          if (result.error) noteEl.appendChild(actionButton("retry", "Retry"));
+          noteEl.appendChild(actionButton("web", "Show World English Bible"));
+          return;
+        }
+        block.classList.remove("card-text--message");
+        block.textContent = result.text;
+        noteEl.hidden = true;
+        noteEl.textContent = "";
+      }
+      function loadNow() {
+        if (!current()) return Promise.resolve();
+        block.textContent = "Loading " + meta.short + "…";
+        block.classList.remove("card-text--message");
+        block.classList.add("card-text--loading");
+        block.setAttribute("aria-busy", "true");
+        noteEl.hidden = true;
+        noteEl.textContent = "";
+        return resolveText(p, meta.id).then(apply);
+      }
+      if (!cardIsVisible(card)) {
+        block.textContent = meta.short + " will load when this passage is on screen.";
+        block.classList.add("card-text--message");
+        block.classList.remove("card-text--loading");
+        noteEl.hidden = true;
+        noteEl.textContent = "";
+        jobs.push(whenCardVisible(card).then(loadNow));
+        return;
+      }
+      jobs.push(loadNow());
     });
 
     return Promise.all(jobs).then(function () {});
@@ -366,7 +391,9 @@
 
   function fillSelect(select) {
     if (!select) return;
-    var html = VERSIONS.map(function (v) {
+    var html = VERSIONS.filter(function (v) {
+      return !isRemovedVersion(v.id) && !isRemovedVersion(v.api);
+    }).map(function (v) {
       return (
         '<option value="' +
         escapeHtml(v.id) +
@@ -376,10 +403,14 @@
       );
     }).join("");
     select.innerHTML = html;
-    select.value = currentId;
+    select.value = isRemovedVersion(currentId) ? "web" : currentId;
+    ensureUnavailableNote(select);
+    syncUnavailableUi();
   }
 
   function versionLabelForMeta() {
+    var notice = activeFallbackNote();
+    if (notice) return "WEB · " + notice;
     var m = getCurrent();
     return m.short + " · public domain";
   }
@@ -397,6 +428,9 @@
     hydrateCards: hydrateCards,
     fillSelect: fillSelect,
     versionLabelForMeta: versionLabelForMeta,
+    unavailableNotice: function () {
+      return unavailableFallback ? UNAVAILABLE_NOTE : "";
+    },
     getVersionMeta: getVersionMeta,
   };
 })(typeof window !== "undefined" ? window : globalThis);
