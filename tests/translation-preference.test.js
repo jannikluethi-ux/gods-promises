@@ -73,15 +73,23 @@ function loadStack(context) {
   assert.equal(storage.getItem(STORAGE_KEY), 'dra');
 
   versions.setCurrent('sample');
-  assert.equal(versions.getCurrentId(), 'web');
-  assert.equal(storage.getItem(STORAGE_KEY), 'web');
+  assert.equal(versions.getCurrentId(), 'kjv');
+  assert.equal(storage.getItem(STORAGE_KEY), 'kjv');
 
   const unknown = memoryStorage();
   unknown.setItem(STORAGE_KEY, 'sample');
   const unknownContext = runtime({ localStorage: unknown });
   loadStack(unknownContext);
-  assert.equal(unknownContext.GodsPromisesVersions.getCurrentId(), 'web');
+  assert.equal(unknownContext.GodsPromisesVersions.getCurrentId(), 'kjv');
   assert.equal(unknown.getItem(STORAGE_KEY), 'sample');
+
+  // No saved preference at all: the default is kjv, and nothing is
+  // written to storage until the reader actually picks a version.
+  const fresh = memoryStorage();
+  const freshContext = runtime({ localStorage: fresh });
+  loadStack(freshContext);
+  assert.equal(freshContext.GodsPromisesVersions.getCurrentId(), 'kjv');
+  assert.equal(fresh.getItem(STORAGE_KEY), null);
 
   const yltStorage = memoryStorage();
   yltStorage.setItem(STORAGE_KEY, 'ylt');

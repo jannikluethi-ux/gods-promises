@@ -609,6 +609,12 @@ function assertLabel(label, version) {
     querySelector() { return null; },
     querySelectorAll(selector) { return selector === '#version-filter' ? [version] : []; },
   };
+  // This section exercises switching among WEB/ASV/Darby/DRA, so it starts
+  // from a saved WEB preference. (The no-preference default is kjv; that is
+  // covered by translation-preference.test.js and kjv-gate.test.js, and a
+  // kjv load here would send the app to /api/kjv, which appFetch rejects.)
+  const appStorage = memoryStorage();
+  appStorage.setItem('gods-promises-version', 'web');
   const sandbox = {
     console, URL, TextEncoder, Map, Promise, setTimeout, clearTimeout,
     setInterval() { return 0; },
@@ -616,7 +622,7 @@ function assertLabel(label, version) {
     requestAnimationFrame(fn) { fn(); return 0; },
     fetch: appFetch,
     document,
-    localStorage: memoryStorage(),
+    localStorage: appStorage,
     sessionStorage: memoryStorage(),
     navigator: { userAgent: 'test' },
     matchMedia() { return { matches: false }; },

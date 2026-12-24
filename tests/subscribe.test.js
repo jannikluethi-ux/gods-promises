@@ -333,7 +333,8 @@ async function runSubscribe(world, resend, body, env) {
   const index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert.match(index, /id="subscribe-form"/);
   assert.match(index, /id="subscribe-email"/);
-  assert.match(index, /id="version-filter-visible"/);
+  assert.match(index, /id="version-filter"/);
+  assert.equal(index.includes("version-filter-visible"), false, "the version selector lives only in the filters panel");
   assert.match(index, /js\/subscribe\.js/);
   const subscribeJs = fs.readFileSync(path.join(ROOT, "js/subscribe.js"), "utf8");
   assert.match(subscribeJs, /\/api\/subscribe/);
