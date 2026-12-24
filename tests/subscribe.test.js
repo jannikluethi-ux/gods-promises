@@ -333,6 +333,14 @@ async function runSubscribe(world, resend, body, env) {
   const index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert.match(index, /id="subscribe-form"/);
   assert.match(index, /id="subscribe-email"/);
+  // Layout refresh: the daily promise owns the top of the homepage alone;
+  // the signup section sits immediately after the results (daily verse)
+  // section and before the smart guide.
+  const resultsAt = index.indexOf('id="results"');
+  const signupAt = index.indexOf('class="email-signup"');
+  const guideAt = index.indexOf('id="smart-guide"');
+  assert.ok(resultsAt !== -1 && signupAt > resultsAt, "signup section follows the results section");
+  assert.ok(guideAt !== -1 && signupAt < guideAt, "signup section precedes the smart guide");
   assert.match(index, /id="version-filter"/);
   assert.equal(index.includes("version-filter-visible"), false, "the version selector lives only in the filters panel");
   assert.match(index, /js\/subscribe\.js/);

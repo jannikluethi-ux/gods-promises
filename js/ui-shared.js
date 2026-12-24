@@ -144,7 +144,9 @@
             t
           )}</button></li>`;
         }
-        return `<li><span class="tag tag-static">${escapeHtml(t)}</span></li>`;
+        return `<li><span class="tag tag-static" data-theme="${escapeHtml(
+          t
+        )}">${escapeHtml(t)}</span></li>`;
       })
       .join("");
 

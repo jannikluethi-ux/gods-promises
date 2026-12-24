@@ -34,7 +34,7 @@ function pngSize(buffer) {
   assert.equal(bypassRequest(new URL(origin + "/_vercel/insights/script.js"), "GET", origin), true);
   assert.equal(bypassRequest(new URL(origin + "/"), "GET", origin), false);
   assert.equal(bypassRequest(new URL(origin + "/promises-data.js"), "GET", origin), false);
-  assert.equal(CACHE, "hpd-shell-v11");
+  assert.equal(CACHE, "hpd-shell-v12");
   assert.ok(SHELL.includes("/js/scripture-books.js"));
   assert.ok(SHELL.includes("/js/translation-registry.js"));
   assert.ok(SHELL.includes("/js/scripture-text.js"));
@@ -53,8 +53,8 @@ function pngSize(buffer) {
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.webmanifest"), "utf8"));
   assert.equal(manifest.name, "His Promise Daily");
   assert.equal(manifest.display, "standalone");
-  assert.equal(manifest.background_color, "#e1e9f1");
-  assert.equal(manifest.theme_color, "#e1e9f1");
+  assert.equal(manifest.background_color, "#f2ead8");
+  assert.equal(manifest.theme_color, "#f2ead8");
   assert.ok(manifest.icons.length >= 2);
 
   console.log("share-and-sw: PNG card is 1080 square; /api, auth hosts, and non-GET bypass the cache");
