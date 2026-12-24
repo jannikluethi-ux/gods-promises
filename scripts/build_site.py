@@ -242,7 +242,7 @@ def page_shell(title, description, path, heading, content, root=ROOT, json_ld=No
     for name in ("styles.css", "browse.css"):
         links.append(f'<link rel="stylesheet" href="/{name}?v={asset_digest(root, name)}" />')
     links.append('<link rel="manifest" href="/manifest.webmanifest" />')
-    links.append('<meta name="theme-color" content="#e1e9f1" />')
+    links.append('<meta name="theme-color" content="#f2ead8" />')
     links.append('<link rel="apple-touch-icon" href="/icons/icon-192.png" />')
     # Deferred page scripts. Verse pages load share, feedback, and the service worker.
     links.extend(f'<script src="/{name}?v={asset_digest(root, name)}" defer></script>' for name in scripts)
