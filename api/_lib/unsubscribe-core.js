@@ -87,6 +87,42 @@ function createHandler(deps) {
       return send(res, 400, method === "POST" ? "invalid" : html, method === "POST" ? "text/plain; charset=utf-8" : undefined);
     }
 
+    // Homepage subscribers share this token format (their row id is a
+    // uuid). If the id belongs to a subscriber, unsubscribe that row and
+    // stop; account holders fall through to the profile update below. A
+    // missing subscriber table (migration not applied yet) also falls
+    // through, so account unsubscribe keeps working either way.
+    let subscriberDone = false;
+    try {
+      const subRes = await fetchImpl(service.url + "/rest/v1/email_subscribers?id=eq." + userId, {
+        method: "PATCH",
+        headers: {
+          apikey: service.key,
+          authorization: "Bearer " + service.key,
+          accept: "application/json",
+          "content-type": "application/json",
+          prefer: "return=representation",
+        },
+        body: JSON.stringify({
+          status: "unsubscribed",
+          unsubscribed_at: new Date().toISOString(),
+        }),
+      });
+      if (subRes && subRes.ok && typeof subRes.json === "function") {
+        const rows = await subRes.json().catch(function () { return null; });
+        subscriberDone = Array.isArray(rows) && rows.length > 0;
+      }
+    } catch (err) {
+      log("unsubscribe: subscriber update failed");
+    }
+    if (subscriberDone) {
+      if (method === "POST") return send(res, 200, "unsubscribed", "text/plain; charset=utf-8");
+      return send(res, 200, page(
+        "You’re unsubscribed",
+        "<p>You will no longer receive the morning promise by email. If you would like it again, subscribe once more from the homepage.</p>"
+      ));
+    }
+
     let updated;
     try {
       updated = await fetchImpl(service.url + "/rest/v1/profiles?id=eq." + userId, {
@@ -118,4 +154,4 @@ function createHandler(deps) {
   };
 }
 
-module.exports = { createHandler, tokenFrom };
+module.exports = { createHandler, tokenFrom, page };

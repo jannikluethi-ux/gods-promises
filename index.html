@@ -19,6 +19,13 @@
     <meta name="theme-color" content="#e1e9f1" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="stylesheet" href="styles.css?v=shell-8" />
+    <!-- Start the 1.6 MB catalog download during head parsing, in parallel
+         with the CSS and fonts, instead of when the parser reaches the end
+         of the body. The script tag below still loads it in the same
+         order: app.js reads the catalog synchronously at startup, so an
+         async or split load is not safe today. Repeat visits are served
+         from the service-worker cache. -->
+    <link rel="preload" href="promises-data.js?v=brand-13" as="script" />
     <script src="js/analytics.js?v=auth-1"></script>
   </head>
   <body class="page-home is-landing">
@@ -135,6 +142,13 @@
         <button type="button" class="browse-mode" data-mode="all" aria-pressed="false">All promises</button>
       </div>
 
+      <div class="version-bar">
+        <label for="version-filter-visible">Bible version</label>
+        <select id="version-filter-visible">
+          <option value="web">World English Bible (WEB)</option>
+        </select>
+      </div>
+
       <div class="results-meta" id="results-meta" aria-live="polite">
         <span id="result-count"></span>
         <span id="version-meta-label">WEB · public domain</span>
@@ -143,6 +157,30 @@
       <section id="results" aria-label="Search results"></section>
 
       <div id="smart-guide" class="smart-guide" hidden aria-live="polite"></div>
+
+      <section class="email-signup" aria-labelledby="email-signup-heading">
+        <h2 id="email-signup-heading">Get one promise in your inbox each morning</h2>
+        <p>No account needed. We email you a short confirmation link first — nothing is sent until you click it — and every morning message carries an unsubscribe link.</p>
+        <form class="subscribe-row" id="subscribe-form" novalidate>
+          <label class="sr-only" for="subscribe-email">Email address</label>
+          <input
+            id="subscribe-email"
+            type="email"
+            name="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            spellcheck="false"
+            enterkeyhint="send"
+            required
+          />
+          <span class="subscribe-honeypot" aria-hidden="true">
+            <label>Leave this field empty<input id="subscribe-website" type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+          </span>
+          <button type="submit" class="search-submit" id="subscribe-submit">Subscribe</button>
+        </form>
+        <p class="subscribe-status" id="subscribe-status" role="status" aria-live="polite"></p>
+        <p class="subscribe-privacy">Your address is used only for this email. See <a href="privacy.html">Privacy</a>.</p>
+      </section>
     </main>
 
     <footer class="site-footer">
@@ -150,7 +188,7 @@
       <p>Scripture text: World English Bible (WEB, public domain) by default; other versions via bible-api.com — see <a href="terms.html">Terms</a>.</p>
       <p>Explanations: original short summaries, informed by public-domain commentaries (Barnes’ Notes, Matthew Henry’s Concise Commentary; Gill and Ellicott where used).</p>
       <p class="browse-catalog"><a href="browse/">Browse Bible promises by book and topic</a></p>
-      <p class="footer-links"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a> · <a class="footer-support" href="support.html">Support this site</a></p>
+      <p class="footer-links"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a class="footer-support" href="support.html">Support this site</a></p>
     </footer>
 
     <script src="promises-data.js?v=brand-13"></script>
@@ -164,7 +202,7 @@
     <script src="js/scripture-books.js?v=shell-9"></script>
     <script src="js/translation-registry.js?v=shell-11"></script>
     <script src="js/scripture-text.js?v=shell-11"></script>
-    <script src="js/bible-versions.js?v=shell-11"></script>
+    <script src="js/bible-versions.js?v=shell-12"></script>
     <script src="js/feedback.js?v=auth-1"></script>
     <script src="js/ui-shared.js?v=auth-1"></script>
     <script src="js/share.js?v=auth-1"></script>
@@ -174,6 +212,7 @@
     <script src="js/discovery-data.js?v=discover-1"></script>
     <script src="js/discovery.js?v=discover-3"></script>
     <script src="js/filter-studies.js?v=discover-3"></script>
-    <script src="app.js?v=shell-9"></script>
+    <script src="app.js?v=shell-10"></script>
+    <script src="js/subscribe.js?v=auth-1"></script>
   </body>
 </html>

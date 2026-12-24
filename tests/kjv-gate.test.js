@@ -342,8 +342,8 @@ const denyGate = () => () => ({ allowed: false, offline: false, message: UNAVAIL
     true, 'dist/js/bible-versions.js is stale; rebuild production'
   );
   assert.match(fs.readFileSync(path.join(dist, 'sw.js'), 'utf8'), /hpd-shell-v10/);
-  assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /js\/bible-versions\.js\?v=shell-11/);
-  assert.match(fs.readFileSync(path.join(ROOT, 'me.html'), 'utf8'), /js\/bible-versions\.js\?v=shell-11/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /js\/bible-versions\.js\?v=shell-12/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'me.html'), 'utf8'), /js\/bible-versions\.js\?v=shell-12/);
 
   console.log('kjv-gate: selector offers KJV; text only from /api/kjv; denial shows WEB + region note and keeps the preference; email/share paths clean; spans gitignored and absent from dist');
 })().catch(error => { console.error(error); process.exitCode = 1; });

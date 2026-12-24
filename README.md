@@ -1,6 +1,6 @@
 # His Promise Daily — searchable web tool
 
-**His Promise Daily** is a calm, offline-friendly single-page app for exploring God’s promises from Genesis through Revelation. It is run by Jannik Luethi and keeps a **comprehensive, curated catalog** (1186 promise units) anchored in the public-domain **World English Bible (WEB)**.
+**His Promise Daily** is a calm, offline-friendly single-page app for exploring God’s promises from Genesis through Revelation. It is run by Jannik Luethi and keeps a **comprehensive, curated catalog** (1188 promise units) anchored in the public-domain **World English Bible (WEB)**.
 
 People often arrive by **how they feel** (lonely, angry, anxious…), not only by theological themes—so every promise carries pastoral `feelings` tags alongside themes.
 
@@ -29,7 +29,7 @@ Then visit `http://localhost:8080/`. Set `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLI
 ## How to search
 
 - Type in the search box — filters live across reference, paraphrase, Scripture text, **feelings**, themes, and extra keywords (including feeling synonyms like *abandoned*, *grief*, *worried*).
-- Open the filters icon in the search bar for the **Feeling**, **Theme**, **Book**, and **Version** dropdowns (and **Testament** buttons). Version choices are public-domain (WEB default; ASV, Darby, Douay-Rheims, plus the King James Version where the server gate allows it). Young's Literal Translation is not offered. ASV/Darby/Douay-Rheims text loads from bible-api.com and is cached in the session. King James text is never bundled: it is served per request by the site's own gated endpoint `/api/kjv`, only to allowlisted countries, and GB, GG, JE and IM are always blocked (see `docs/kjv-admin-gate.md`). Where the gate denies it, cards show the WEB text with the note “KJV is not available in your region”, and a saved KJV preference stays stored.
+- Open the filters icon in the search bar for the **Feeling**, **Theme**, **Book**, and **Version** dropdowns (and **Testament** buttons). The Bible version can also be changed at any time in the **Version selector** next to the “Today’s verse / All promises” switch — both controls show the same saved choice and stay in sync. Version choices are public-domain (WEB default; ASV, Darby, Douay-Rheims, plus the King James Version where the server gate allows it). Young's Literal Translation is not offered. ASV/Darby/Douay-Rheims text loads from bible-api.com and is cached in the session. King James text is never bundled: it is served per request by the site's own gated endpoint `/api/kjv`, only to allowlisted countries, and GB, GG, JE and IM are always blocked (see `docs/kjv-admin-gate.md`). Where the gate denies it, cards show the WEB text with the note “KJV is not available in your region”, and a saved KJV preference stays stored.
 - Tap the **cross** on a result card to save a personal favorite (sign in required).
 - Across filter types, results must satisfy **all** active constraints.
 - Results paginate (**Show more**) so large catalogs stay responsive.
@@ -42,7 +42,7 @@ Try: `lonely`, `angry`, `anxious`, `guilty`, `weary`, or themes like `covenant`,
 
 ## Catalog size & methodology
 
-**Current count:** 1186 unique promise entries (WEB text).
+**Current count:** 1188 unique promise entries (WEB text).
 
 Different ministries count “promises” differently—some aim near ~3000 by including every blessing, inferred assurance, or command-with-benefit. **This catalog prioritizes clear divine promissory statements** (God speaking commitment, covenant, assurance) and closely related sworn assurances attributed as God’s word, plus NT declarations of God’s sure commitment in Christ. Quality and accurate citation over padding. **Verse `text` is never invented**—only WEB.
 
@@ -121,8 +121,9 @@ Historicals beyond Davidic covenant threads, Mark (vs Matthew/Luke/John), some w
 
 Browse/search stays **open to everyone** (no login required).
 
-- **Sign up / sign in:** `login.html` — email + password through Supabase Auth, including email verification and password reset. The Supabase client keeps the session. Passwords are not stored by this site.
+- **Sign up / sign in:** `login.html` — passwordless sign-in through Supabase Auth: a magic link sent to your email, or the Google / Apple buttons. There is no site password to remember. The Supabase client keeps the session.
 - **Personal page:** `me.html` — name, email, Bible version, an opt-in for one promise by email each morning, favorites, sign out, and account deletion. Signed-out visits go to sign-in. The morning email is described in `docs/morning-email.md`.
+- **Morning email without an account:** the homepage also has an email-only subscribe form (`POST /api/subscribe`, double opt-in via `/api/subscribe-confirm`). Confirmed addresses are stored in `public.email_subscribers` (server-only, RLS on, no policies) and receive the same morning email; the unsubscribe link in each message works for them too. Migration: `supabase/migrations/20261223120000_email_subscribers.sql` — the owner applies it to the live project; until then the endpoint fails closed.
 - **Favorite control:** a Christian **cross** icon on each promise card (catalog + personal page). Outline = not saved; filled/emphasized = saved. Accessible `aria-pressed` with “Save favorite” / “Remove favorite”. Saved verses are rows in `public.favorites`.
 - If you tap the cross while signed out, you’re sent to sign in.
 

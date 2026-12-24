@@ -118,7 +118,14 @@
     var label = document.getElementById("version-meta-label");
     if (label) label.textContent = versionLabelForMeta();
     if (typeof document.querySelectorAll !== "function") return;
-    var selects = document.querySelectorAll("#version-filter");
+    // The filters-panel select and the always-visible homepage select are
+    // two views of this one state; keep both in sync from here.
+    var selects = [];
+    var byId = ["#version-filter", "#version-filter-visible"];
+    for (var s = 0; s < byId.length; s++) {
+      var found = document.querySelectorAll(byId[s]);
+      for (var j = 0; j < found.length; j++) selects.push(found[j]);
+    }
     for (var i = 0; i < selects.length; i++) {
       ensureUnavailableNote(selects[i]);
       if (selects[i].value !== currentId) selects[i].value = currentId;

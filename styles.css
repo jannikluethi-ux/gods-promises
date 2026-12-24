@@ -662,6 +662,109 @@ a:hover {
   cursor: default;
 }
 
+/* —— Visible Bible version selector —— */
+
+.version-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: 0.75rem;
+  vertical-align: top;
+}
+
+.version-bar label {
+  color: var(--ink-faint);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.version-bar select {
+  min-height: 2.4rem;
+  padding: 0.4rem 0.75rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+/* —— Morning promise email signup (homepage, no account) —— */
+
+.email-signup {
+  margin: 2.5rem auto 0;
+  max-width: 34rem;
+  text-align: center;
+}
+
+.email-signup h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 1.45rem;
+  color: var(--ink);
+  margin: 0 0 0.5rem;
+}
+
+.email-signup p {
+  color: var(--ink-muted);
+  line-height: 1.55;
+  margin: 0 0 1rem;
+}
+
+.subscribe-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.35rem 0.3rem 0.4rem;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-soft);
+}
+
+.subscribe-row:focus-within {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-soft), 0 0 0 3px var(--focus-ring);
+}
+
+#subscribe-email {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.5rem 0.55rem 0.95rem;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.subscribe-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.subscribe-status {
+  min-height: 1.4em;
+  margin: 0.75rem 0 0;
+  font-size: 0.92rem;
+}
+
+.subscribe-status-error {
+  color: #9c2b2b;
+}
+
+.subscribe-privacy {
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+}
+
 /* —— Results meta —— */
 
 .results-meta {

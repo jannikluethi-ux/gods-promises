@@ -23,6 +23,12 @@
     "api/unsubscribe.js": {
       "maxDuration": 10
     },
+    "api/subscribe.js": {
+      "maxDuration": 10
+    },
+    "api/subscribe-confirm.js": {
+      "maxDuration": 10
+    },
     "api/kjv.js": {
       "maxDuration": 10,
       "includeFiles": "api/_lib/kjv-spans.generated.json"

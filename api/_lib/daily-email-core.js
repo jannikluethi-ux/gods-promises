@@ -156,6 +156,9 @@ function createHandler(deps) {
     let opted;
     let sentTodayIds;
     let monthCount;
+    let subOpted = [];
+    let subSentIds = new Set();
+    let subMonthCount = 0;
     try {
       opted = await listAll(
         fetchImpl,
@@ -184,9 +187,44 @@ function createHandler(deps) {
       return send(res, 500, { ok: false, error: "storage_error" });
     }
 
-    const already = sentTodayIds.size;
+    // Homepage subscribers (no account) share the same caps and send log
+    // discipline, in their own tables. These reads are best-effort: before
+    // the subscriber migration is applied the tables do not exist, and the
+    // account holders above must still get their email.
+    try {
+      const bounds = monthBounds(dateKey);
+      subOpted = await listAll(
+        fetchImpl,
+        service,
+        "email_subscribers?select=id,email&status=eq.confirmed&order=id.asc"
+      );
+      const subTodayRows = await listAll(
+        fetchImpl,
+        service,
+        "subscriber_email_sends?select=subscriber_id&zurich_date=eq." + dateKey
+      );
+      subSentIds = new Set(subTodayRows.map(function (row) { return row.subscriber_id; }));
+      const subCountRes = await rest(
+        fetchImpl,
+        service,
+        "GET",
+        "subscriber_email_sends?select=subscriber_id&zurich_date=gte." + bounds.start + "&zurich_date=lt." + bounds.next,
+        null,
+        { prefer: "count=exact", range: "0-0" }
+      );
+      if (!subCountRes.ok) throw new Error("count");
+      subMonthCount = contentRangeTotal(subCountRes);
+    } catch (err) {
+      log("daily-email: subscriber list unavailable, continuing with accounts only");
+      subOpted = [];
+      subSentIds = new Set();
+      subMonthCount = 0;
+    }
+    const monthTotal = monthCount + subMonthCount;
+
+    const already = sentTodayIds.size + subSentIds.size;
     const remainingToday = Math.max(0, DAILY_CAP - already);
-    const remainingMonth = Math.max(0, MONTHLY_CAP - monthCount);
+    const remainingMonth = Math.max(0, MONTHLY_CAP - monthTotal);
     const budget = Math.min(remainingToday, remainingMonth, DAILY_CAP);
     let invalid = 0;
     const pending = [];
@@ -197,28 +235,42 @@ function createHandler(deps) {
         invalid += 1;
         continue;
       }
-      pending.push({ id: row.id, email: email, displayName: row.display_name || "" });
+      pending.push({ id: row.id, email: email, displayName: row.display_name || "", kind: "profile" });
     }
     pending.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+    const pendingSubs = [];
+    for (const row of subOpted) {
+      if (!row || subSentIds.has(row.id)) continue;
+      const email = validEmail(row.email);
+      if (!email) {
+        invalid += 1;
+        continue;
+      }
+      pendingSubs.push({ id: row.id, email: email, displayName: "", kind: "subscriber" });
+    }
+    pendingSubs.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
     const chosen = pending.slice(0, budget);
-    const skipped = pending.length - chosen.length;
+    const chosenSubs = pendingSubs.slice(0, Math.max(0, budget - chosen.length));
+    const recipients = chosen.concat(chosenSubs);
+    const skipped = (pending.length - chosen.length) + (pendingSubs.length - chosenSubs.length);
     if (skipped > 0 || invalid > 0) {
       log("daily-email: skipped " + skipped + " over the free-tier cap and " + invalid + " invalid addresses");
     }
-    if (!chosen.length) {
+    if (!recipients.length) {
       info("daily-email: date=" + dateKey + " verse=" + verse.id + " sent=0 skipped=" + skipped);
       return send(res, 200, {
         ok: true,
         date: dateKey,
         verseId: verse.id,
         sent: 0,
+        subscriberSent: 0,
         skipped: skipped,
         invalid: invalid,
-        monthSent: monthCount,
+        monthSent: monthTotal,
       });
     }
 
-    const messages = chosen.map(function (person) {
+    const messages = recipients.map(function (person) {
       const token = signUnsubscribeToken(person.id, env.UNSUBSCRIBE_SECRET);
       const unsubscribeUrl = ORIGIN + "/api/unsubscribe?token=" + encodeURIComponent(token);
       const verseUrl = ORIGIN + "/verses/" + verse.id + ".html";
@@ -243,7 +295,7 @@ function createHandler(deps) {
       };
     });
 
-    const idHash = crypto.createHash("sha256").update(chosen.map(function (p) { return p.id; }).join(",")).digest("hex").slice(0, 32);
+    const idHash = crypto.createHash("sha256").update(recipients.map(function (p) { return p.id; }).join(",")).digest("hex").slice(0, 32);
     const idempotencyKey = "batch-daily-verse/" + dateKey + "/" + idHash;
 
     let resend = d.resend;
@@ -269,29 +321,47 @@ function createHandler(deps) {
       return send(res, 500, { ok: false, error: "send_failed" });
     }
 
-    try {
-      const recorded = await rest(
-        fetchImpl,
-        service,
-        "POST",
-        "daily_email_sends?on_conflict=user_id,zurich_date",
-        chosen.map(function (person) { return { user_id: person.id, zurich_date: dateKey }; }),
-        { prefer: "resolution=ignore-duplicates,return=minimal" }
-      );
-      if (!recorded.ok) log("daily-email: sent, but the send log was not written");
-    } catch (err) {
-      log("daily-email: sent, but the send log was not written");
+    if (chosen.length) {
+      try {
+        const recorded = await rest(
+          fetchImpl,
+          service,
+          "POST",
+          "daily_email_sends?on_conflict=user_id,zurich_date",
+          chosen.map(function (person) { return { user_id: person.id, zurich_date: dateKey }; }),
+          { prefer: "resolution=ignore-duplicates,return=minimal" }
+        );
+        if (!recorded.ok) log("daily-email: sent, but the send log was not written");
+      } catch (err) {
+        log("daily-email: sent, but the send log was not written");
+      }
+    }
+    if (chosenSubs.length) {
+      try {
+        const recordedSubs = await rest(
+          fetchImpl,
+          service,
+          "POST",
+          "subscriber_email_sends?on_conflict=subscriber_id,zurich_date",
+          chosenSubs.map(function (person) { return { subscriber_id: person.id, zurich_date: dateKey }; }),
+          { prefer: "resolution=ignore-duplicates,return=minimal" }
+        );
+        if (!recordedSubs.ok) log("daily-email: sent, but the subscriber send log was not written");
+      } catch (err) {
+        log("daily-email: sent, but the subscriber send log was not written");
+      }
     }
 
-    info("daily-email: date=" + dateKey + " verse=" + verse.id + " sent=" + chosen.length + " skipped=" + skipped);
+    info("daily-email: date=" + dateKey + " verse=" + verse.id + " sent=" + recipients.length + " skipped=" + skipped);
     return send(res, 200, {
       ok: true,
       date: dateKey,
       verseId: verse.id,
-      sent: chosen.length,
+      sent: recipients.length,
+      subscriberSent: chosenSubs.length,
       skipped: skipped,
       invalid: invalid,
-      monthSent: monthCount + chosen.length,
+      monthSent: monthTotal + recipients.length,
     });
   };
 }
