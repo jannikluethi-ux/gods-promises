@@ -28,7 +28,7 @@
     "coverageNotes"
   ],
   "unchanged_script_sha256": {
-    "app.js": "8c30d5857316c56d7f116ba13f4b7cc0f0eb6ce8b2983bdfcbb405a79d1e4c1d",
+    "app.js": "acbb622d5efe296a5c79a8c3c4e241a4ab1c6fbe8070f14a72031c4702bf97b6",
     "js/auth.js": "fe0d570c67ddcbd34136a762ddaba6db182ecd8fb1dd8c52e5251b2f5aab1d01",
     "js/login-page.js": "665928db7aec2d2a9305aa0b8fd56ebe755014838ccfdcba7ea218f7e15693d7",
     "js/me-page.js": "0c4149d4be14c4ce0cab0e852c41e5f32e2c91405102490719dadd6f48c9230f",
@@ -37,7 +37,7 @@
     "js/favorites.js": "e996cc6b1d8063702e50c30293301adc976db4df1ace64e8a78e4488abb72876",
     "js/subscription.js": "0d204409d5f2d09c24af824c1d45c5de86f3568f992876bf473f845086c0735b",
     "js/config.js": "4bbf47459f1c38763d8086a59d0c7bc25efe458c4edc3b50c7ec38ccc424c768",
-    "js/bible-versions.js": "ff4e5f9108c9fac71a4973432e874c9d59cdbe333efa0b0988c8417980a904f6",
+    "js/bible-versions.js": "f43930fdd6e9cd0a132921a66e5b31c42634bfd7613173a95dbc9dd6b5aa8294",
     "js/analytics.js": "22611fd0b0b99df4f55da4be765c51933eba771eed36674ae311ae5c4fe434e3",
     "js/safe-next.js": "9d04c2e6fb67a2258f7d91a6a470e67ff06550d2f945a125305851819cd8b5e1"
   }

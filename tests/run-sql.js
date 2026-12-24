@@ -25,8 +25,10 @@ function sql(name) {
     'supabase/migrations/20261110153000_profiles_favorites_auth.sql',
     'supabase/migrations/20261110210000_daily_verse_email.sql',
     'supabase/migrations/20261110223000_search_feedback.sql',
+    'supabase/migrations/20261223120000_email_subscribers.sql',
     'tests/sql/explanation_feedback_checks.sql',
     'tests/sql/profiles_favorites_rls.sql',
+    'tests/sql/email_subscribers_checks.sql',
   ];
   for (const file of files) {
     const result = await db.exec(sql(file));

@@ -88,6 +88,7 @@
     theme: document.getElementById("theme-filter"),
     feeling: document.getElementById("feeling-filter"),
     version: document.getElementById("version-filter"),
+    versionVisible: document.getElementById("version-filter-visible"),
     versionMeta: document.getElementById("version-meta-label"),
     count: document.getElementById("result-count"),
     resultsMeta: document.getElementById("results-meta"),
@@ -1166,6 +1167,9 @@
     if (Versions && Versions.fillSelect && el.version) {
       Versions.fillSelect(el.version);
     }
+    if (Versions && Versions.fillSelect && el.versionVisible) {
+      Versions.fillSelect(el.versionVisible);
+    }
     updateVersionMeta();
   }
 
@@ -1359,16 +1363,21 @@
     Versions.onChange(refreshTranslationOutsideDeck);
   }
 
+  function onVersionSelectChange(select) {
+    if (Versions && Versions.setCurrent) {
+      Versions.setCurrent(select.value);
+    } else {
+      refreshTranslationOutsideDeck();
+    }
+    updateVersionMeta();
+    if (deck && deck.getCount()) deck.refresh();
+  }
+
   if (el.version) {
-    el.version.addEventListener("change", () => {
-      if (Versions && Versions.setCurrent) {
-        Versions.setCurrent(el.version.value);
-      } else {
-        refreshTranslationOutsideDeck();
-      }
-      updateVersionMeta();
-      if (deck && deck.getCount()) deck.refresh();
-    });
+    el.version.addEventListener("change", () => onVersionSelectChange(el.version));
+  }
+  if (el.versionVisible) {
+    el.versionVisible.addEventListener("change", () => onVersionSelectChange(el.versionVisible));
   }
   el.book.addEventListener("change", render);
   el.theme.addEventListener("change", render);

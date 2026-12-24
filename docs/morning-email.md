@@ -42,6 +42,17 @@ Do not apply it from this repository automatically. `node tests/run-sql.js` chec
 
 Until the migration is applied, the account toggle will not save (the column is missing) and the cron will find no opted-in rows. The public catalog and anonymous explanation feedback keep working.
 
+## Homepage subscription (no account)
+
+The homepage carries an email-only form for the same morning email:
+
+- `POST /api/subscribe` (`api/_lib/subscribe-core.js`) validates the address, stores it in `public.email_subscribers` as `pending`, and emails a signed confirmation link via Resend. The response is identical for new, pending, and already-subscribed addresses.
+- `GET /api/subscribe-confirm?token=...` (`api/_lib/subscribe-confirm-core.js`) flips the row to `confirmed`. Only confirmed subscribers are sent the morning email. This is double opt-in: nobody can subscribe an address they do not control, and an unsubscribed address is not resurrected by an old confirmation link.
+- The cron reads confirmed subscribers alongside opted-in profiles, under the same daily/monthly caps, account holders first. Subscriber sends are logged in `public.subscriber_email_sends` (the profile log references `auth.users`, which subscribers do not have).
+- The unsubscribe link in every message also works for subscribers: their row id is a uuid, so the existing signed-token flow in `api/unsubscribe.js` marks the subscriber row `unsubscribed` instead of touching a profile.
+- Migration: `supabase/migrations/20261223120000_email_subscribers.sql` (after the search-feedback migration). Until the owner applies it, `/api/subscribe` fails closed with 503 and the cron continues with account holders only.
+- `UNSUBSCRIBE_SECRET` also signs the confirmation tokens (different purpose string, so the two token kinds cannot be swapped). No new environment variables are needed.
+
 ## Cron
 
 `vercel.json` schedules `GET /api/daily-email` at `0 5 * * *` (05:00 UTC), once a day, which is what Vercel Hobby allows.

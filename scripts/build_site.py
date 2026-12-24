@@ -27,7 +27,7 @@ ORIGIN = "https://hispromisedaily.com"
 PUBLIC_SUPABASE_URL = "https://ixxeidpdgktzvcbucosq.supabase.co"
 NAME = "His Promise Daily"
 PAGE_SIZE = 30
-SOURCE_PAGES = ("index.html", "terms.html", "privacy.html", "contact.html",
+SOURCE_PAGES = ("index.html", "terms.html", "privacy.html", "about.html", "contact.html",
                 "support.html", "login.html", "me.html")
 PRIVATE_PAGES = {"login.html", "me.html"}
 HOME_TITLE = "His Promise Daily – God's promises in the Bible, one verse a day"
@@ -267,7 +267,7 @@ def page_shell(title, description, path, heading, content, root=ROOT, json_ld=No
     <footer class="site-footer">
       <p class="footer-operator">His Promise Daily · Jannik Luethi</p>
       <p>Scripture: World English Bible (WEB, public domain). Explanations are original short summaries, informed by public-domain commentaries.</p>
-      <p class="footer-links"><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/contact.html">Contact</a> · <a class="footer-support" href="/support.html">Support this site</a></p>
+      <p class="footer-links"><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/about.html">About</a> · <a href="/contact.html">Contact</a> · <a class="footer-support" href="/support.html">Support this site</a></p>
     </footer>
   </body>
 </html>
