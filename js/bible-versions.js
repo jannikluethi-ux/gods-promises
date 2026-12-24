@@ -11,6 +11,10 @@
  * (region not allowed), cards show the WEB text together with the note
  * "KJV is not available in your region" - the saved kjv preference stays
  * stored, and the substitution is never silent.
+ * KJV is also the default: a reader with no saved preference starts on
+ * KJV (the registry's DEFAULT_ID), so the denial path above is what a
+ * first-time reader in a blocked or unlisted region sees. Any saved
+ * preference still wins over the default.
  */
 (function (global) {
   "use strict";
@@ -32,7 +36,7 @@
   var UNAVAILABLE_NOTE = "YLT unavailable, showing WEB.";
   var KJV_UNAVAILABLE_NOTE = "KJV is not available in your region.";
   var unavailableFallback = false;
-  var currentId = "web";
+  var currentId = registryApi().DEFAULT_ID;
   /** @type {Array<function(string): void>} */
   var listeners = [];
 
@@ -59,7 +63,8 @@
     } catch (e) {
       /* ignore */
     }
-    return "web";
+    // No saved preference (or an id that is not offered): the default.
+    return registryApi().DEFAULT_ID;
   }
 
   function persist(id) {
@@ -118,10 +123,9 @@
     var label = document.getElementById("version-meta-label");
     if (label) label.textContent = versionLabelForMeta();
     if (typeof document.querySelectorAll !== "function") return;
-    // The filters-panel select and the always-visible homepage select are
-    // two views of this one state; keep both in sync from here.
+    // The filters-panel select is the one version control; sync it here.
     var selects = [];
-    var byId = ["#version-filter", "#version-filter-visible"];
+    var byId = ["#version-filter"];
     for (var s = 0; s < byId.length; s++) {
       var found = document.querySelectorAll(byId[s]);
       for (var j = 0; j < found.length; j++) selects.push(found[j]);
@@ -144,7 +148,14 @@
       return "web";
     }
     var next = registryApi().resolvePreference(id);
-    if (next === currentId && !unavailableFallback) return currentId;
+    if (next === currentId && !unavailableFallback) {
+      // Already showing this version - possibly only because it is the
+      // default and nothing was ever saved. An explicit pick still counts
+      // as a choice: record it (and sync it to the profile) even though
+      // nothing on screen changes.
+      persist(next);
+      return currentId;
+    }
     var changed = next !== currentId;
     unavailableFallback = false;
     currentId = next;

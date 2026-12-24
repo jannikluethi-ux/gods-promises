@@ -300,14 +300,17 @@ const denyGate = () => () => ({ allowed: false, offline: false, message: UNAVAIL
   assert.equal(note.hidden, false);
   assert.equal(note.textContent, UNAVAILABLE);
 
-  // Crafted ids never resolve to kjv and never reach the gate.
+  // Crafted ids are not themselves kjv: resolving text for one serves WEB
+  // and never reaches the gate. Selecting one falls back through
+  // resolvePreference to the default - which is kjv itself, reached only
+  // via the registry default, never via the crafted string.
   const crafted = boot({ gate: allowGate() });
   for (const raw of ['KJV', ' kjv ', '%6Bjv', 'kjvv']) {
     const result = await crafted.api.resolveText(nt, raw);
     assert.equal(result.source, 'web', raw);
     assert.equal(result.text, nt.text, raw);
     crafted.api.setCurrent(raw);
-    assert.equal(crafted.api.getCurrentId(), 'web', raw);
+    assert.equal(crafted.api.getCurrentId(), 'kjv', raw);
   }
   assert.equal(crafted.calls.length, 0, 'crafted ids produce no requests at all');
 
@@ -341,9 +344,9 @@ const denyGate = () => () => ({ allowed: false, offline: false, message: UNAVAIL
     fs.readFileSync(path.join(dist, 'js', 'bible-versions.js')).equals(fs.readFileSync(path.join(ROOT, 'js', 'bible-versions.js'))),
     true, 'dist/js/bible-versions.js is stale; rebuild production'
   );
-  assert.match(fs.readFileSync(path.join(dist, 'sw.js'), 'utf8'), /hpd-shell-v10/);
-  assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /js\/bible-versions\.js\?v=shell-12/);
-  assert.match(fs.readFileSync(path.join(ROOT, 'me.html'), 'utf8'), /js\/bible-versions\.js\?v=shell-12/);
+  assert.match(fs.readFileSync(path.join(dist, 'sw.js'), 'utf8'), /hpd-shell-v11/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /js\/bible-versions\.js\?v=shell-13/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'me.html'), 'utf8'), /js\/bible-versions\.js\?v=shell-13/);
 
   console.log('kjv-gate: selector offers KJV; text only from /api/kjv; denial shows WEB + region note and keeps the preference; email/share paths clean; spans gitignored and absent from dist');
 })().catch(error => { console.error(error); process.exitCode = 1; });

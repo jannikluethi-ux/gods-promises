@@ -18,7 +18,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#e1e9f1" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <link rel="stylesheet" href="styles.css?v=shell-8" />
+    <link rel="stylesheet" href="styles.css?v=shell-9" />
     <!-- Start the 1.6 MB catalog download during head parsing, in parallel
          with the CSS and fonts, instead of when the parser reaches the end
          of the body. The script tag below still loads it in the same
@@ -142,16 +142,9 @@
         <button type="button" class="browse-mode" data-mode="all" aria-pressed="false">All promises</button>
       </div>
 
-      <div class="version-bar">
-        <label for="version-filter-visible">Bible version</label>
-        <select id="version-filter-visible">
-          <option value="web">World English Bible (WEB)</option>
-        </select>
-      </div>
-
       <div class="results-meta" id="results-meta" aria-live="polite">
         <span id="result-count"></span>
-        <span id="version-meta-label">WEB · public domain</span>
+        <span id="version-meta-label">KJV · where the gate allows it</span>
       </div>
 
       <section id="results" aria-label="Search results"></section>
@@ -185,7 +178,7 @@
 
     <footer class="site-footer">
       <p class="footer-operator">His Promise Daily · Jannik Luethi</p>
-      <p>Scripture text: World English Bible (WEB, public domain) by default; other versions via bible-api.com — see <a href="terms.html">Terms</a>.</p>
+      <p>Scripture text: King James Version (KJV) by default where the gate allows it, World English Bible (WEB, public domain) where it does not; other versions via bible-api.com — see <a href="terms.html">Terms</a>.</p>
       <p>Explanations: original short summaries, informed by public-domain commentaries (Barnes’ Notes, Matthew Henry’s Concise Commentary; Gill and Ellicott where used).</p>
       <p class="browse-catalog"><a href="browse/">Browse Bible promises by book and topic</a></p>
       <p class="footer-links"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a class="footer-support" href="support.html">Support this site</a></p>
@@ -200,9 +193,9 @@
     <script src="js/auth.js?v=auth-2"></script>
     <script src="js/favorites.js?v=auth-1"></script>
     <script src="js/scripture-books.js?v=shell-9"></script>
-    <script src="js/translation-registry.js?v=shell-11"></script>
+    <script src="js/translation-registry.js?v=shell-12"></script>
     <script src="js/scripture-text.js?v=shell-11"></script>
-    <script src="js/bible-versions.js?v=shell-12"></script>
+    <script src="js/bible-versions.js?v=shell-13"></script>
     <script src="js/feedback.js?v=auth-1"></script>
     <script src="js/ui-shared.js?v=auth-1"></script>
     <script src="js/share.js?v=auth-1"></script>
@@ -212,7 +205,7 @@
     <script src="js/discovery-data.js?v=discover-1"></script>
     <script src="js/discovery.js?v=discover-3"></script>
     <script src="js/filter-studies.js?v=discover-3"></script>
-    <script src="app.js?v=shell-10"></script>
+    <script src="app.js?v=shell-11"></script>
     <script src="js/subscribe.js?v=auth-1"></script>
   </body>
 </html>

@@ -132,7 +132,7 @@ const OT_NAMES = [
   assert.equal(supplement.osis, 'Deut');
   assert.equal(supplement.usfm, 'DEU');
 
-  assert.equal(registry.DEFAULT_ID, 'web');
+  assert.equal(registry.DEFAULT_ID, 'kjv');
   assert.deepEqual(plain(registry.enabled().map(entry => entry.id)), ['web', 'kjv', 'asv', 'darby', 'dra']);
   assert.deepEqual(plain(registry.list().map(entry => entry.id)), ['web', 'kjv', 'asv', 'darby', 'dra']);
   assert.deepEqual(plain(registry.legacyVersionList()), [
@@ -191,9 +191,9 @@ const OT_NAMES = [
   assert.equal(registry.isEnabled(''), false);
   assert.equal(registry.isEnabled(null), false);
   assert.equal(registry.get('missing'), null);
-  assert.equal(registry.resolvePreference('missing'), 'web');
-  assert.equal(registry.resolvePreference(''), 'web');
-  assert.equal(registry.resolvePreference(null), 'web');
+  assert.equal(registry.resolvePreference('missing'), 'kjv');
+  assert.equal(registry.resolvePreference(''), 'kjv');
+  assert.equal(registry.resolvePreference(null), 'kjv');
   assert.deepEqual(
     plain(registry.selectEnabled([
       { id: 'web', enabled: true },

@@ -88,7 +88,6 @@
     theme: document.getElementById("theme-filter"),
     feeling: document.getElementById("feeling-filter"),
     version: document.getElementById("version-filter"),
-    versionVisible: document.getElementById("version-filter-visible"),
     versionMeta: document.getElementById("version-meta-label"),
     count: document.getElementById("result-count"),
     resultsMeta: document.getElementById("results-meta"),
@@ -360,7 +359,7 @@
     if (Versions && Versions.versionLabelForMeta) {
       el.versionMeta.textContent = Versions.versionLabelForMeta();
     } else {
-      el.versionMeta.textContent = "WEB · public domain";
+      el.versionMeta.textContent = "KJV · where the gate allows it";
     }
   }
 
@@ -1167,9 +1166,6 @@
     if (Versions && Versions.fillSelect && el.version) {
       Versions.fillSelect(el.version);
     }
-    if (Versions && Versions.fillSelect && el.versionVisible) {
-      Versions.fillSelect(el.versionVisible);
-    }
     updateVersionMeta();
   }
 
@@ -1375,9 +1371,6 @@
 
   if (el.version) {
     el.version.addEventListener("change", () => onVersionSelectChange(el.version));
-  }
-  if (el.versionVisible) {
-    el.versionVisible.addEventListener("change", () => onVersionSelectChange(el.versionVisible));
   }
   el.book.addEventListener("change", render);
   el.theme.addEventListener("change", render);

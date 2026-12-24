@@ -2,7 +2,9 @@
  * Translations the site can offer.
  * Adding one later means adding an entry here and a text provider for its source.
  * This registry holds no verse text and builds no request URL.
- * Selection uses enabled entries. An id that is not listed resolves to WEB.
+ * Selection uses enabled entries. An id that is not listed resolves to the
+ * default id, which is KJV: a reader with no saved preference reads KJV,
+ * and WEB stays the bundled fallback text the gate denial lands on.
  * A translation production does not offer is omitted, with no text and no request.
  * KJV is the one gated entry: its text is never bundled and never comes from
  * bible-api.com. It is served per request by /api/kjv, which allows only the
@@ -11,7 +13,7 @@
 (function (global) {
   "use strict";
 
-  var DEFAULT_ID = "web";
+  var DEFAULT_ID = "kjv";
   var TERRITORY_UNSPECIFIED = Object.freeze({ status: "unspecified" });
 
   var ENTRIES = Object.freeze([

@@ -662,36 +662,6 @@ a:hover {
   cursor: default;
 }
 
-/* —— Visible Bible version selector —— */
-
-.version-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-left: 0.75rem;
-  vertical-align: top;
-}
-
-.version-bar label {
-  color: var(--ink-faint);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.version-bar select {
-  min-height: 2.4rem;
-  padding: 0.4rem 0.75rem;
-  font: inherit;
-  font-size: 0.9rem;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-}
-
 /* —— Morning promise email signup (homepage, no account) —— */
 
 .email-signup {

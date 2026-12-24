@@ -345,11 +345,11 @@ async function versions(directory, data) {
   assert.equal(api.getCurrentId(), 'asv');
   assert.equal(localStorage.getItem('gods-promises-version'), 'asv');
   api.setCurrent('not-a-version');
-  assert.equal(api.getCurrentId(), 'web');
+  assert.equal(api.getCurrentId(), 'kjv');
   unsubscribe();
   api.setCurrent('kjv');
   assert.equal(api.getCurrentId(), 'kjv', 'KJV is an offered version again (gated at request time)');
-  assert.deepEqual(changes, ['asv', 'web'], 'unsubscribed listener sees nothing after unsubscribe');
+  assert.deepEqual(changes, ['asv', 'kjv'], 'unsubscribed listener sees nothing after unsubscribe');
   fail = true;
   const failed = await api.resolveText(ot, 'darby');
   assert.equal(failed.text, '');
