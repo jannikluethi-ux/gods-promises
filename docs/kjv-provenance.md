@@ -17,8 +17,8 @@ The master is the file labeled King James Version (1769) in [scrollmapper/bible_
 
 ## Where text is sent
 
-`api/_lib/kjv-access.js` is the only allow/deny rule. `KJV_GLOBAL_ENABLED` defaults off and `KJV_ALLOWED_COUNTRIES` defaults empty, so a deploy sends no King James text. GB, GG, JE, and IM are always restricted. `UK` and the nation codes `ENG`, `SCT`, `WLS`, and `NIR` are treated as GB. A missing, empty, unknown, malformed, or failed country receives no text.
+`api/_lib/kjv-access.js` is the only allow/deny rule. The gate has built-in defaults in code: it is on by default, and the default allowlist is `CA, CH, DE, AT, US, AU, NZ, ZA, IE, NL, FR`, so a plain deploy sends King James text to those countries with no configuration. GB, GG, JE, and IM are always restricted. `UK` and the nation codes `ENG`, `SCT`, `WLS`, and `NIR` are treated as GB. A missing, empty, unknown, malformed, or failed country receives no text.
 
-To send text at all, set `KJV_GLOBAL_ENABLED` to the string `true` and `KJV_ALLOWED_COUNTRIES` to an explicit comma-separated list, then redeploy. A restricted territory stays off unless `KJV_ENABLE_RESTRICTED=true` is also set after written Cambridge permission. None of these variables are set by this repository. See `docs/kjv-admin-gate.md`. A deploy does not turn the gate on.
+The environment variables are optional overrides: a set `KJV_GLOBAL_ENABLED` or `KJV_ALLOWED_COUNTRIES` replaces the corresponding default (set `KJV_GLOBAL_ENABLED` to exactly `false` to turn the gate off entirely). A restricted territory stays off unless `KJV_ENABLE_RESTRICTED=true` is also set after written Cambridge permission. See `docs/kjv-admin-gate.md`.
 
 Responses use `Cache-Control: private, no-store`. The client keeps King James passages in memory only: it never writes them to session storage, and the service worker does not cache the `/api/kjv` endpoint (every response sets `offline` to false).

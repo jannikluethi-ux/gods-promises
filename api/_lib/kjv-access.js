@@ -2,12 +2,19 @@
  * Server-side King James authorization.
  *
  * This is an operational control, not a legal determination.
- * KJV text is sent only when KJV_GLOBAL_ENABLED is exactly "true"
- * and the country is on KJV_ALLOWED_COUNTRIES. Both default off / empty.
- * Any other flag value is a broken configuration and denies everyone.
+ * KJV text is sent only when the gate is enabled and the country is on
+ * the allowlist. Both have built-in defaults in code, so no environment
+ * configuration is required: when KJV_GLOBAL_ENABLED is unset or empty
+ * the gate defaults to ON, and when KJV_ALLOWED_COUNTRIES is unset or
+ * empty the built-in DEFAULT_ALLOWED_COUNTRIES list applies. When either
+ * variable IS set it overrides the default: only exactly "true" enables
+ * the gate (exactly "false" disables it), and a set allowlist replaces
+ * the default list entirely. Any other flag value is a broken
+ * configuration and denies everyone.
  * GB, GG, JE, and IM stay blocked unless KJV_ENABLE_RESTRICTED is also
- * "true" after written Cambridge permission. A deploy does not set any
- * of these. Ordinary requests cannot change them.
+ * "true" after written Cambridge permission - even if a blocked code
+ * appears in the defaults or in a set allowlist. Ordinary requests
+ * cannot change any of this.
  *
  * Country comes only from x-vercel-ip-country. On Vercel the platform
  * overwrites that header, so a value typed by the browser does not arrive.
@@ -16,6 +23,7 @@
 "use strict";
 
 const RESTRICTED = ["GB", "GG", "JE", "IM"];
+const DEFAULT_ALLOWED_COUNTRIES = ["CA", "CH", "DE", "AT", "US", "AU", "NZ", "ZA", "IE", "NL", "FR"];
 const UK_ALIASES = {
   UK: "GB",
   GB: "GB",
@@ -46,14 +54,25 @@ function parseCountryList(name, value) {
   return { ok: true, codes: codes };
 }
 
+function isAbsent(value) {
+  return value == null || value === "";
+}
+
 function readConfig(env) {
   const settings = env || {};
   const fields = [];
-  const globalFlag = parseFlag("KJV_GLOBAL_ENABLED", settings.KJV_GLOBAL_ENABLED);
+  // Built-in defaults: an unset/empty variable falls back to the default
+  // (gate on, DEFAULT_ALLOWED_COUNTRIES). A set variable overrides it and
+  // is parsed with the same strict rules as before.
+  const globalFlag = isAbsent(settings.KJV_GLOBAL_ENABLED)
+    ? { ok: true, enabled: true }
+    : parseFlag("KJV_GLOBAL_ENABLED", settings.KJV_GLOBAL_ENABLED);
   if (!globalFlag.ok) fields.push(globalFlag.name);
   const restrictedFlag = parseFlag("KJV_ENABLE_RESTRICTED", settings.KJV_ENABLE_RESTRICTED);
   if (!restrictedFlag.ok) fields.push(restrictedFlag.name);
-  const allowed = parseCountryList("KJV_ALLOWED_COUNTRIES", settings.KJV_ALLOWED_COUNTRIES);
+  const allowed = isAbsent(settings.KJV_ALLOWED_COUNTRIES)
+    ? { ok: true, codes: DEFAULT_ALLOWED_COUNTRIES.slice() }
+    : parseCountryList("KJV_ALLOWED_COUNTRIES", settings.KJV_ALLOWED_COUNTRIES);
   if (!allowed.ok) fields.push(allowed.name);
   const extraRestricted = parseCountryList("KJV_RESTRICTED_COUNTRIES", settings.KJV_RESTRICTED_COUNTRIES);
   if (!extraRestricted.ok) fields.push(extraRestricted.name);
@@ -113,6 +132,7 @@ function authorizeKjv(req, env) {
 
 module.exports = {
   RESTRICTED,
+  DEFAULT_ALLOWED_COUNTRIES,
   UNAVAILABLE,
   kjvDecision,
   authorizeKjv,

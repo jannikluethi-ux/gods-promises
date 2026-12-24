@@ -1,10 +1,12 @@
-/* Two-condition gate: global off and an empty allowlist deny everyone. */
+/* Gate with built-in defaults: no env means ON for the default country
+   list; a set env var overrides the default; restricted territories and
+   unknown/non-listed countries are always denied. */
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('os');
 const path = require('path');
-const { kjvDecision, authorizeKjv, RESTRICTED, UNAVAILABLE } = require('../api/_lib/kjv-access');
+const { kjvDecision, authorizeKjv, RESTRICTED, DEFAULT_ALLOWED_COUNTRIES, UNAVAILABLE } = require('../api/_lib/kjv-access');
 
 const SNIPPET = 'Be careful for nothing; gate test.';
 const spansPath = path.join(os.tmpdir(), 'hpd-kjv-gate-spans.json');
@@ -55,12 +57,46 @@ function assertPrivate(res) {
 
 (async function main() {
   assert.deepEqual(RESTRICTED, ['GB', 'GG', 'JE', 'IM']);
+  assert.deepEqual(DEFAULT_ALLOWED_COUNTRIES, ['CA', 'CH', 'DE', 'AT', 'US', 'AU', 'NZ', 'ZA', 'IE', 'NL', 'FR']);
 
-  for (const code of ['US', 'CA', 'AU', 'DE', 'FR', 'GB', 'UK', 'ENG']) {
+  // No env at all: built-in defaults apply - gate ON for the default list.
+  for (const code of ['CA', 'CH', 'DE', 'AT', 'US', 'AU', 'NZ', 'ZA', 'IE', 'NL', 'FR']) {
     const decision = kjvDecision(code, {});
-    assert.equal(decision.allowed, false, 'global off ' + code);
-    assert.equal(decision.reason, 'global_off', code);
+    assert.equal(decision.allowed, true, 'default allowed ' + code);
+    assert.equal(decision.reason, 'allowlisted', code);
   }
+  // No env: restricted territories stay blocked.
+  for (const code of ['GB', 'GG', 'JE', 'IM', 'UK', 'ENG', 'SCT', 'WLS', 'NIR']) {
+    const decision = kjvDecision(code, {});
+    assert.equal(decision.allowed, false, 'default restricted ' + code);
+    assert.equal(decision.reason, 'restricted', code);
+  }
+  // No env: a country outside the default list is denied.
+  for (const code of ['CN', 'JP', 'BR']) {
+    const decision = kjvDecision(code, {});
+    assert.equal(decision.allowed, false, 'default not listed ' + code);
+    assert.equal(decision.reason, 'not_allowlisted', code);
+  }
+  // No env: unknown country is denied.
+  assert.equal(kjvDecision('XX', {}).allowed, false);
+  assert.equal(kjvDecision('XX', {}).reason, 'unknown_country');
+  assert.equal(kjvDecision('', {}).allowed, false);
+  // Empty-string variables count as unset and fall back to the defaults.
+  const emptyEnv = kjvDecision('CA', { KJV_GLOBAL_ENABLED: '', KJV_ALLOWED_COUNTRIES: '' });
+  assert.equal(emptyEnv.allowed, true, 'empty env values use the defaults');
+
+  // Env overrides the defaults: explicit false disables even for CA.
+  const envOff = kjvDecision('CA', { KJV_GLOBAL_ENABLED: 'false' });
+  assert.equal(envOff.allowed, false);
+  assert.equal(envOff.reason, 'global_off');
+  // A set allowlist replaces the default list entirely (CH drops out).
+  const envList = kjvDecision('CH', { KJV_GLOBAL_ENABLED: 'true', KJV_ALLOWED_COUNTRIES: 'US' });
+  assert.equal(envList.allowed, false);
+  assert.equal(envList.reason, 'not_allowlisted');
+  // GB stays blocked even when an env allowlist names it.
+  const envGb = kjvDecision('GB', { KJV_GLOBAL_ENABLED: 'true', KJV_ALLOWED_COUNTRIES: 'GB,CA' });
+  assert.equal(envGb.allowed, false);
+  assert.equal(envGb.reason, 'restricted');
 
   const openUs = kjvDecision('us', ON);
   assert.equal(openUs.allowed, true);
@@ -115,7 +151,16 @@ function assertPrivate(res) {
 
   delete process.env.KJV_GLOBAL_ENABLED;
   delete process.env.KJV_ALLOWED_COUNTRIES;
-  for (const code of ['US', 'GB', 'XX']) {
+  // No env over HTTP either: default-list countries get the text...
+  for (const code of ['CA', 'CH', 'US']) {
+    const res = await call({ 'x-vercel-ip-country': code }, 'php-4-6-7');
+    assertPrivate(res);
+    const body = JSON.parse(res.body);
+    assert.equal(body.allowed, true, 'default http ' + code);
+    assert.equal(body.passages['php-4-6-7'], SNIPPET, 'default http ' + code);
+  }
+  // ...while restricted, non-listed, and unknown countries are denied.
+  for (const code of ['GB', 'GG', 'JE', 'IM', 'CN', 'XX']) {
     const res = await call({ 'x-vercel-ip-country': code }, 'php-4-6-7');
     assertPrivate(res);
     assertDenied(res.body, 'default ' + code);
@@ -207,7 +252,7 @@ function assertPrivate(res) {
   delete process.env.KJV_GLOBAL_ENABLED;
   delete process.env.KJV_ALLOWED_COUNTRIES;
   delete process.env.KJV_ENABLE_RESTRICTED;
-  console.log('kjv-access: global off denies everyone; restricted territories stay blocked; forged headers are ignored');
+  console.log('kjv-access: built-in defaults serve the default list with no env; env overrides win; restricted territories stay blocked; forged headers are ignored');
 })().catch((err) => {
   console.error(err);
   process.exit(1);
