@@ -19,13 +19,11 @@
     <meta name="theme-color" content="#f2ead8" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="stylesheet" href="styles.css?v=shell-10" />
-    <!-- Start the 1.6 MB catalog download during head parsing, in parallel
-         with the CSS and fonts, instead of when the parser reaches the end
-         of the body. The script tag below still loads it in the same
-         order: app.js reads the catalog synchronously at startup, so an
-         async or split load is not safe today. Repeat visits are served
-         from the service-worker cache. -->
-    <link rel="preload" href="promises-data.js?v=brand-13" as="script" />
+    <!-- The 1.6 MB catalog no longer blocks first paint: app.js boots
+         from the small /api/daily payload (today's verse + the past 60
+         days) and loads promises-data.js asynchronously in the
+         background. The service worker precaches the catalog, so repeat
+         visits and offline use are unaffected. -->
     <script src="js/analytics.js?v=auth-1"></script>
   </head>
   <body class="page-home is-landing">
@@ -185,7 +183,6 @@
       <p class="footer-links"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a class="footer-support" href="support.html">Support this site</a></p>
     </footer>
 
-    <script src="promises-data.js?v=brand-13"></script>
     <script src="js/config.js?v=auth-1"></script>
     <script src="js/supabase-public.js?v=auth-1"></script>
     <script src="js/vendor/supabase.js?v=auth-1"></script>
@@ -206,7 +203,7 @@
     <script src="js/discovery-data.js?v=discover-1"></script>
     <script src="js/discovery.js?v=discover-3"></script>
     <script src="js/filter-studies.js?v=discover-3"></script>
-    <script src="app.js?v=shell-11"></script>
+    <script src="app.js?v=shell-12"></script>
     <script src="js/subscribe.js?v=auth-1"></script>
   </body>
 </html>

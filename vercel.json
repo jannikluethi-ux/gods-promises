@@ -12,6 +12,10 @@
     "api/account.js": {
       "maxDuration": 10
     },
+    "api/daily.js": {
+      "maxDuration": 10,
+      "includeFiles": "{promises.json,js/daily-verse.js}"
+    },
     "api/daily-email.js": {
       "maxDuration": 60,
       "includeFiles": "{promises.json,data/explanations.json,js/daily-verse.js,assets/fonts/*.ttf}"

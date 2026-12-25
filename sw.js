@@ -6,7 +6,7 @@
  */
 "use strict";
 
-var CACHE = "hpd-shell-v12";
+var CACHE = "hpd-shell-v13";
 var DAILY_CACHE = "hpd-daily-v1";
 var SHELL = [
   "/",
