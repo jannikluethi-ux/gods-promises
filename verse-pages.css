@@ -1,0 +1,174 @@
+/* His Promise Daily — reading layer for the generated verse and browse pages.
+   Loaded after styles.css and browse.css on every page scripts/build_site.py
+   shells out (verse pages, book/topic listings, the browse directory).
+   It only narrows, calms and centres what is already there: no content,
+   links or metadata change. Verse pages (body.page-verse) get the full
+   reading treatment; browse pages get the shared subset — the dawn wash,
+   the narrower column and the focus treatment. */
+
+/* —— Shared: a soft dawn wash at the top of the page, echoing the
+   homepage sky, and a reading-width column. —— */
+body.page-browse {
+  background:
+    linear-gradient(180deg, rgba(249, 242, 226, 0.95) 0, rgba(249, 242, 226, 0) 22rem),
+    var(--bg);
+}
+
+.page-browse .catalog-page {
+  max-width: 40rem;
+}
+
+/* Links and buttons on the generated pages get a clear, gold focus ring. */
+.page-browse a:focus-visible,
+.page-browse button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* —— Browse pages: the lighter subset. Lists stay plain and scannable,
+   just tightened to the reading column. —— */
+.page-browse .catalog-list li,
+.page-browse .catalog-directory li {
+  padding: 0.38rem 0;
+  line-height: 1.5;
+}
+
+.page-browse .catalog-list a,
+.page-browse .catalog-directory a {
+  text-underline-offset: 0.18em;
+}
+
+/* —— Verse pages: the full reading treatment. —— */
+
+/* The reference heading and the breadcrumb centre over the card. */
+.page-verse .catalog-page h1 {
+  text-align: center;
+}
+
+.page-verse .catalog-crumb {
+  text-align: center;
+  margin-bottom: 1.1rem;
+}
+
+/* The card becomes a small dawn-lit reading room: warm glow from above,
+   a gold edge, and room for the verse to breathe. */
+.page-verse .catalog-verse {
+  padding: clamp(2rem, 6vw, 3.25rem) clamp(1.25rem, 5vw, 2.75rem) clamp(1.75rem, 5vw, 2.5rem);
+  text-align: center;
+  background:
+    radial-gradient(ellipse 95% 55% at 50% -12%, var(--dawn-glow), transparent 66%),
+    linear-gradient(180deg, #fffdf6 0%, #fdf6e3 100%);
+  border-color: var(--accent-line);
+  box-shadow:
+    0 1px 2px rgba(96, 74, 32, 0.07),
+    0 22px 48px -14px rgba(96, 74, 32, 0.28);
+}
+
+/* The verse itself, set like a poem: large serif, centred, generous
+   leading, no measure wider than the eye can hold. */
+.page-verse .catalog-verse .card-text {
+  margin: 0.25rem auto 0;
+  max-width: 26em;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* The reference beneath the verse, in the homepage's reference voice:
+   small, letterspaced, dawn gold. The version follows in faint ink. */
+.page-verse .verse-ref {
+  margin: 1.1rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--accent);
+}
+
+.page-verse .verse-ref-version {
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+/* Share sits quietly under the reference. */
+.page-verse .catalog-share {
+  margin: 1.15rem 0 0;
+}
+
+/* —— Explanation: a quieter register. Left-aligned, smaller, muted,
+   set apart in a tinted block under a soft gold rule so the verse
+   always reads first. —— */
+.page-verse .verse-explanation {
+  margin-top: 2rem;
+  padding: 1.35rem clamp(1.1rem, 4vw, 1.6rem) 1.45rem;
+  text-align: left;
+  background: var(--paper-2);
+  border-top: 2px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+}
+
+.page-verse .verse-explanation h2 {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.page-verse .verse-explanation .card-explain-text {
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.page-verse .catalog-note {
+  margin-top: 1.1rem;
+  text-align: center;
+}
+
+/* Topic chips: the shared .tag pill with its per-topic colour dot,
+   centred and hushed under the explanation. */
+.page-verse .verse-topics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1.5rem;
+}
+
+.page-verse .verse-topics a.tag {
+  text-decoration: none;
+}
+
+/* Prev/next and the way home: centred, smaller, out of the verse's way. */
+.page-verse .catalog-pagination {
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
+.page-verse .verse-today {
+  margin: 0.25rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+}
+
+/* Small phones: keep the poem large but let the card come closer. */
+@media (max-width: 560px) {
+  .page-verse .catalog-verse {
+    padding: 1.9rem 1.15rem 1.6rem;
+  }
+
+  .page-verse .catalog-verse .card-text {
+    font-size: 1.5rem;
+    line-height: 1.52;
+  }
+
+  .page-verse .verse-explanation {
+    margin-top: 1.6rem;
+    padding: 1.15rem 1rem 1.25rem;
+  }
+}
