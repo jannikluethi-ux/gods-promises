@@ -6,7 +6,7 @@
  */
 "use strict";
 
-var CACHE = "hpd-shell-v13";
+var CACHE = "hpd-shell-v14";
 var DAILY_CACHE = "hpd-daily-v1";
 var SHELL = [
   "/",
@@ -33,6 +33,7 @@ var SHELL = [
   "/js/discovery.js",
   "/js/filter-studies.js",
   "/js/daily-verse.js",
+  "/js/theme.js",
   "/js/share.js",
   "/js/pwa.js",
   "/manifest.webmanifest",
