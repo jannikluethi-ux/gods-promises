@@ -32,8 +32,8 @@ class KjvImportTest(unittest.TestCase):
         self.assertIn("spans", result.stdout)
         spans_path = ROOT / "api" / "_lib" / "kjv-spans.generated.json"
         spans = json.loads(spans_path.read_text())
-        self.assertEqual(spans["passageCount"], 1188)
-        self.assertEqual(len(spans["passages"]), 1188)
+        self.assertEqual(spans["passageCount"], 1192)
+        self.assertEqual(len(spans["passages"]), 1192)
         promises = json.loads(
             __import__("re").search(
                 r"window\.GODS_PROMISES_DATA\s*=\s*(\{.*\})\s*;\s*$",

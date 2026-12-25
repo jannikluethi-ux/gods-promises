@@ -1,6 +1,6 @@
 # His Promise Daily — searchable web tool
 
-**His Promise Daily** is a calm, offline-friendly single-page app for exploring God’s promises from Genesis through Revelation. It is run by Jannik Luethi and keeps a **comprehensive, curated catalog** (1188 promise units) anchored in the public-domain **World English Bible (WEB)**.
+**His Promise Daily** is a calm, offline-friendly single-page app for exploring God’s promises from Genesis through Revelation. It is run by Jannik Luethi and keeps a **comprehensive, curated catalog** (1192 promise units) anchored in the public-domain **World English Bible (WEB)**.
 
 People often arrive by **how they feel** (lonely, angry, anxious…), not only by theological themes—so every promise carries pastoral `feelings` tags alongside themes.
 
@@ -42,7 +42,7 @@ Try: `lonely`, `angry`, `anxious`, `guilty`, `weary`, or themes like `covenant`,
 
 ## Catalog size & methodology
 
-**Current count:** 1188 unique promise entries (WEB text).
+**Current count:** 1192 unique promise entries (WEB text).
 
 Different ministries count “promises” differently—some aim near ~3000 by including every blessing, inferred assurance, or command-with-benefit. **This catalog prioritizes clear divine promissory statements** (God speaking commitment, covenant, assurance) and closely related sworn assurances attributed as God’s word, plus NT declarations of God’s sure commitment in Christ. Quality and accurate citation over padding. **Verse `text` is never invented**—only WEB.
 

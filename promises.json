@@ -81,6 +81,8 @@
       "Numbers": 10,
       "Deuteronomy": 46,
       "Joshua": 10,
+      "Judges": 3,
+      "Ruth": 1,
       "1 Samuel": 6,
       "2 Samuel": 6,
       "1 Kings": 4,
@@ -138,7 +140,7 @@
       "Jude": 3,
       "Revelation": 34
     },
-    "total": 1188
+    "total": 1192
   },
   "promises": [
     {
@@ -6339,6 +6341,178 @@
       "feelings": [
         "anxious",
         "hopeful",
+        "grateful"
+      ]
+    },
+    {
+      "id": "jdg-6-16",
+      "reference": "Judges 6:16",
+      "book": "Judges",
+      "chapter": 6,
+      "verseStart": 16,
+      "verseEnd": 16,
+      "promise": "God promises Gideon, “Surely I will be with you, and you shall strike the Midianites as one man.” His presence, not Gideon’s strength, will win the battle.",
+      "text": "The LORD said to him, “Surely I will be with you, and you shall strike the Midianites as one man.”",
+      "context": "Presence for Gideon’s fear.",
+      "themes": [
+        "presence",
+        "victory",
+        "calling"
+      ],
+      "searchTerms": [
+        "with you",
+        "midianites",
+        "strike",
+        "gideon",
+        "fear",
+        "fearful",
+        "scared",
+        "terrified",
+        "dread",
+        "frightened",
+        "alarmed",
+        "afraid",
+        "hope",
+        "expectant",
+        "confident",
+        "looking forward",
+        "assurance",
+        "hopeful"
+      ],
+      "feelings": [
+        "afraid",
+        "hopeful"
+      ]
+    },
+    {
+      "id": "jdg-7-9",
+      "reference": "Judges 7:9",
+      "book": "Judges",
+      "chapter": 7,
+      "verseStart": 9,
+      "verseEnd": 9,
+      "promise": "God tells Gideon to arise and go down into the camp, “for I have delivered it into your hand.” The outcome is settled before the battle begins.",
+      "text": "That same night, the LORD said to him, “Arise, go down into the camp, for I have delivered it into your hand.",
+      "context": "Victory assured in the night.",
+      "themes": [
+        "victory",
+        "deliverance",
+        "courage"
+      ],
+      "searchTerms": [
+        "delivered",
+        "camp",
+        "hand",
+        "midian",
+        "fear",
+        "fearful",
+        "scared",
+        "terrified",
+        "dread",
+        "frightened",
+        "alarmed",
+        "afraid",
+        "hope",
+        "expectant",
+        "confident",
+        "looking forward",
+        "assurance",
+        "hopeful"
+      ],
+      "feelings": [
+        "afraid",
+        "hopeful"
+      ]
+    },
+    {
+      "id": "jdg-13-5",
+      "reference": "Judges 13:5",
+      "book": "Judges",
+      "chapter": 13,
+      "verseStart": 5,
+      "verseEnd": 5,
+      "promise": "God’s angel promises a son to Manoah’s wife: he will be a Nazirite to God from the womb, and he will begin to save Israel out of the hand of the Philistines.",
+      "text": "for, behold, you shall conceive and give birth to a son. No razor shall come on his head, for the child shall be a Nazirite to God from the womb. He shall begin to save Israel out of the hand of the Philistines.”",
+      "context": "Samson’s birth announced.",
+      "themes": [
+        "offspring",
+        "salvation",
+        "calling",
+        "new-beginning"
+      ],
+      "searchTerms": [
+        "conceive",
+        "son",
+        "nazirite",
+        "save",
+        "philistines",
+        "barren",
+        "hope",
+        "expectant",
+        "confident",
+        "looking forward",
+        "assurance",
+        "hopeful",
+        "love",
+        "beloved",
+        "cherished",
+        "accepted",
+        "valued",
+        "precious",
+        "wanted",
+        "loved"
+      ],
+      "feelings": [
+        "hopeful",
+        "loved"
+      ]
+    },
+    {
+      "id": "rut-2-12",
+      "reference": "Ruth 2:12",
+      "book": "Ruth",
+      "chapter": 2,
+      "verseStart": 12,
+      "verseEnd": 12,
+      "promise": "Boaz blesses Ruth: may the LORD repay her work and give her a full reward—the God of Israel, under whose wings she has come to take refuge.",
+      "text": "May the LORD repay your work, and a full reward be given to you from the LORD, the God of Israel, under whose wings you have come to take refuge.”",
+      "context": "Boaz blesses the foreign widow.",
+      "themes": [
+        "reward",
+        "blessing",
+        "protection",
+        "providence"
+      ],
+      "searchTerms": [
+        "repay",
+        "reward",
+        "wings",
+        "refuge",
+        "boaz",
+        "hope",
+        "expectant",
+        "confident",
+        "looking forward",
+        "assurance",
+        "hopeful",
+        "love",
+        "beloved",
+        "cherished",
+        "accepted",
+        "valued",
+        "precious",
+        "wanted",
+        "loved",
+        "thankful",
+        "thanksgiving",
+        "gratitude",
+        "praise",
+        "appreciate",
+        "grateful"
+      ],
+      "feelings": [
+        "hopeful",
+        "loved",
         "grateful"
       ]
     },

@@ -1,5 +1,19 @@
 # Independent shipped-data and behavior regression
 
+## Baseline refresh — 2026-12-25 (catalog 1,188 → 1,192)
+
+Deliberate baseline refresh for an owner-approved catalog change (the workflow this
+file prescribes below). Owner decision 2026-12-25 added Judges 6:16, Judges 7:9,
+Judges 13:5 and Ruth 2:12. Before refreshing, the new payload was verified against
+the old baseline `a0e3974474c07d121e7785d157dd331065d29d88`: all 1,188 pre-existing
+entries are byte-identical after JSON decoding and in their original relative order;
+the only differences are the 4 added entries and the coverageNotes totals
+(Judges 3, Ruth 1, total 1,192; books covered 62 → 64). New baseline:
+`b051250a6e27e944bb00792a0e997ddfbae1e81c:promises-data.js`,
+SHA-256 `d283205aeb2d6200be42b7d2e8b8e766c7a47f9a9756bd69b108252b18ea2a9f`,
+1,192 entries. The historical text below describes the original a0e3974 baseline
+and the SEO-branch result at that time.
+
 Historical baseline: `a0e3974474c07d121e7785d157dd331065d29d88:promises-data.js`.
 The actual shipped file is at repository root, not `js/promises-data.js`.
 Its SHA-256 is `bbfe7bb925ad3404e6ae06d4642e575d1a5a9598686eaedd82b24299aaf1781b`.

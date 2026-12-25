@@ -1,8 +1,8 @@
 {
-  "baseline_commit": "a0e3974474c07d121e7785d157dd331065d29d88",
+  "baseline_commit": "b051250a6e27e944bb00792a0e997ddfbae1e81c",
   "shipped_path": "promises-data.js",
-  "shipped_sha256": "bbfe7bb925ad3404e6ae06d4642e575d1a5a9598686eaedd82b24299aaf1781b",
-  "entries": 1188,
+  "shipped_sha256": "d283205aeb2d6200be42b7d2e8b8e766c7a47f9a9756bd69b108252b18ea2a9f",
+  "entries": 1192,
   "entry_fields": [
     "id",
     "reference",
