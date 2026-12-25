@@ -1,6 +1,6 @@
 /**
  * Morning promise email. Markup follows supabase/templates/confirm-signup.html:
- * cloud blue field, wordmark, slate #3d5470, italic serif verse, pill button.
+ * dawn cream field, wordmark, gold #9c7218, italic serif verse, pill button.
  */
 "use strict";
 
@@ -58,28 +58,28 @@ function renderDailyEmail(input) {
     }
   </style>
 </head>
-<body style="margin:0;padding:0;background-color:#e1e9f1;width:100%;" bgcolor="#e1e9f1">
+<body style="margin:0;padding:0;background-color:#f2ead8;width:100%;" bgcolor="#f2ead8">
   <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
     ${escapeHtml(preview)}
   </div>
-  <div role="article" aria-roledescription="email" aria-label="${escapeHtml(subject)}" lang="en" style="background-color:#e1e9f1;">
-    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="width:100%;background-color:#e1e9f1;" bgcolor="#e1e9f1">
+  <div role="article" aria-roledescription="email" aria-label="${escapeHtml(subject)}" lang="en" style="background-color:#f2ead8;">
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="width:100%;background-color:#f2ead8;" bgcolor="#f2ead8">
       <tr>
         <td align="center" valign="top" style="padding:24px 12px 32px;">
-          <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" class="email-shell" style="width:100%;max-width:600px;margin:0 auto;background-color:#fbfcfd;border:1px solid #d5dfe9;border-radius:16px;">
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" class="email-shell" style="width:100%;max-width:600px;margin:0 auto;background-color:#fffdf7;border:1px solid #e0d2ac;border-radius:16px;">
             <tr>
-              <td align="center" valign="middle" bgcolor="#e9eff5" class="email-pad" style="background-color:#e9eff5;padding:32px 32px 28px;border-bottom:1px solid #d5dfe9;">
+              <td align="center" valign="middle" bgcolor="#f7efdb" class="email-pad" style="background-color:#f7efdb;padding:32px 32px 28px;border-bottom:1px solid #e0d2ac;">
                 <a href="${escapeHtml(ORIGIN)}" target="_blank" style="text-decoration:none;border:0;">
-                  <img src="${WORDMARK}" alt="His Promise Daily" width="360" height="96" class="wordmark" style="display:block;margin:0 auto;border:0;width:360px;height:96px;max-width:100%;font-family:Georgia,'Times New Roman',Times,serif;font-size:28px;line-height:1.2;color:#1a2230;" />
+                  <img src="${WORDMARK}" alt="His Promise Daily" width="360" height="96" class="wordmark" style="display:block;margin:0 auto;border:0;width:360px;height:96px;max-width:100%;font-family:Georgia,'Times New Roman',Times,serif;font-size:28px;line-height:1.2;color:#2b2115;" />
                 </a>
               </td>
             </tr>
             <tr>
-              <td align="left" valign="top" bgcolor="#fbfcfd" class="email-pad" style="background-color:#fbfcfd;padding:36px 40px 8px;">
-                <h1 style="margin:0 0 16px;padding:0;font-family:Georgia,'Times New Roman',Times,serif;font-size:26px;font-weight:400;line-height:1.3;color:#1a2230;">
+              <td align="left" valign="top" bgcolor="#fffdf7" class="email-pad" style="background-color:#fffdf7;padding:36px 40px 8px;">
+                <h1 style="margin:0 0 16px;padding:0;font-family:Georgia,'Times New Roman',Times,serif;font-size:26px;font-weight:400;line-height:1.3;color:#2b2115;">
                   ${greeting}
                 </h1>
-                <p style="margin:0 0 8px;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#3b4556;">
+                <p style="margin:0 0 8px;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#4a3f30;">
                   Here is today’s promise from Scripture.
                 </p>
                 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="width:100%;">
@@ -87,23 +87,23 @@ function renderDailyEmail(input) {
                     <td style="padding:18px 0 18px;">
                       <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                         <tr>
-                          <td style="font-size:0;line-height:0;border-bottom:1px solid #3d5470;width:32px;">&nbsp;</td>
+                          <td style="font-size:0;line-height:0;border-bottom:1px solid #9c7218;width:32px;">&nbsp;</td>
                         </tr>
                       </table>
                     </td>
                   </tr>
                   <tr>
-                    <td style="font-family:Georgia,'Times New Roman',Times,serif;font-size:18px;font-style:italic;font-weight:400;line-height:1.55;color:#1a2230;padding:0 0 8px;">
+                    <td style="font-family:Georgia,'Times New Roman',Times,serif;font-size:18px;font-style:italic;font-weight:400;line-height:1.55;color:#2b2115;padding:0 0 8px;">
                       ${escapeHtml(text)}
                     </td>
                   </tr>
                   <tr>
-                    <td style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-style:normal;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;line-height:1.4;color:#3d5470;padding:0 0 16px;">
+                    <td style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-style:normal;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;line-height:1.4;color:#9c7218;padding:0 0 16px;">
                       ${escapeHtml(reference)} (WEB)
                     </td>
                   </tr>
                   <tr>
-                    <td style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#3b4556;padding:0 0 8px;">
+                    <td style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#4a3f30;padding:0 0 8px;">
                       ${escapeHtml(explanation)}
                     </td>
                   </tr>
@@ -112,7 +112,7 @@ function renderDailyEmail(input) {
                 <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto;">
                   <tr>
                     <td align="center">
-                      <a href="${escapeHtml(verseUrl)}" target="_blank" style="display:inline-block;background-color:#3d5470;border:1px solid #3d5470;border-radius:999px;color:#fbfcfd;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;line-height:16px;letter-spacing:0.02em;padding:16px 28px;text-align:center;text-decoration:none;">
+                      <a href="${escapeHtml(verseUrl)}" target="_blank" style="display:inline-block;background-color:#9c7218;border:1px solid #9c7218;border-radius:999px;color:#fffdf7;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;line-height:16px;letter-spacing:0.02em;padding:16px 28px;text-align:center;text-decoration:none;">
                         Read today’s promise
                       </a>
                     </td>
@@ -121,23 +121,23 @@ function renderDailyEmail(input) {
               </td>
             </tr>
             <tr>
-              <td align="left" valign="top" bgcolor="#fbfcfd" class="email-pad" style="background-color:#fbfcfd;padding:8px 40px 28px;">
-                <p style="margin:16px 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.55;color:#4d5868;">
+              <td align="left" valign="top" bgcolor="#fffdf7" class="email-pad" style="background-color:#fffdf7;padding:8px 40px 28px;">
+                <p style="margin:16px 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.55;color:#6f6152;">
                   If the button doesn’t work, copy this link into your browser:<br>
-                  <a href="${escapeHtml(verseUrl)}" target="_blank" style="color:#3d5470;text-decoration:underline;">${escapeHtml(verseUrl)}</a>
+                  <a href="${escapeHtml(verseUrl)}" target="_blank" style="color:#9c7218;text-decoration:underline;">${escapeHtml(verseUrl)}</a>
                 </p>
               </td>
             </tr>
             <tr>
-              <td align="center" valign="top" bgcolor="#e4ecf3" class="email-pad" style="background-color:#e4ecf3;padding:24px 32px 28px;border-top:1px solid #d5dfe9;">
-                <p style="margin:0 0 8px;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.55;color:#4d5868;">
-                  <a href="${escapeHtml(ORIGIN)}" target="_blank" style="color:#3d5470;text-decoration:underline;">hispromisedaily.com</a>
+              <td align="center" valign="top" bgcolor="#f4ecd7" class="email-pad" style="background-color:#f4ecd7;padding:24px 32px 28px;border-top:1px solid #e0d2ac;">
+                <p style="margin:0 0 8px;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.55;color:#6f6152;">
+                  <a href="${escapeHtml(ORIGIN)}" target="_blank" style="color:#9c7218;text-decoration:underline;">hispromisedaily.com</a>
                 </p>
-                <p style="margin:0 0 10px;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.55;color:#4d5868;">
+                <p style="margin:0 0 10px;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.55;color:#6f6152;">
                   His Promise Daily · Jannik Luethi
                 </p>
-                <p style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.55;color:#4d5868;">
-                  <a href="${escapeHtml(unsubscribeUrl)}" target="_blank" style="color:#3d5470;text-decoration:underline;">Unsubscribe from the morning promise</a>
+                <p style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.55;color:#6f6152;">
+                  <a href="${escapeHtml(unsubscribeUrl)}" target="_blank" style="color:#9c7218;text-decoration:underline;">Unsubscribe from the morning promise</a>
                 </p>
               </td>
             </tr>

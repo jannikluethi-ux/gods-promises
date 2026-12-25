@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="His Promise Daily dawn mark">
+  <g fill="none" stroke="#9c7218" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- rays -->
+    <path d="M24 7v4.5"/>
+    <path d="M10.6 13.6l3.2 3.2"/>
+    <path d="M37.4 13.6l-3.2 3.2"/>
+    <!-- rising sun: semicircle resting on the book -->
+    <path d="M14.5 29a9.5 9.5 0 0 1 19 0"/>
+    <!-- open book -->
+    <path d="M24 33.5c-4-3.2-9.5-4-15-2.6v9.2c5.5-1.4 11-.6 15 2.6 4-3.2 9.5-4 15-2.6v-9.2c-5.5-1.4-11-.6-15 2.6z"/>
+    <path d="M24 33.5v9.2"/>
+  </g>
+</svg>
