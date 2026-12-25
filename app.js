@@ -1,12 +1,21 @@
 (function () {
   "use strict";
 
-  const data = window.GODS_PROMISES_DATA;
-  if (!data || !Array.isArray(data.promises)) {
-    document.getElementById("results").innerHTML =
-      '<div class="empty" role="status"><h2>Data missing</h2><p>Could not load promises. Ensure promises-data.js is present.</p></div>';
-    return;
-  }
+  /* —— Catalog state. The full catalog (promises-data.js, ~1.6 MB) no
+     longer blocks first paint: when it has not already loaded, the app
+     boots from the small /api/daily payload (today's verse and the past
+     60 days) and swaps the full catalog in when its script arrives.
+     Pages that still load promises-data.js synchronously (me.html, the
+     test harnesses) take the ready path and behave exactly as before. —— */
+  let data =
+    window.GODS_PROMISES_DATA && Array.isArray(window.GODS_PROMISES_DATA.promises)
+      ? window.GODS_PROMISES_DATA
+      : null;
+  let catalogReady = !!data;
+  let catalogFailed = false;
+  /** Zurich date key -> promise entry, from the /api/daily payload. */
+  const dailyPayloadEntries = new Map();
+  let dailyPayloadReady = false;
 
   const UI = window.GodsPromisesUI;
   if (UI && UI.initAuthNav) UI.initAuthNav();
@@ -14,7 +23,7 @@
   const Versions = window.GodsPromisesVersions;
   const Smart = window.GodsPromisesSmartSearch;
   const Relevance = window.GodsPromisesRelevance;
-  const promises = data.promises;
+  let promises = data ? data.promises : [];
   const FEATURED_THEMES = [
     "covenant",
     "presence",
@@ -40,9 +49,10 @@
     "wisdom",
   ];
 
-  const FEATURED_FEELINGS = Array.isArray(data.feelingsVocabulary)
-    ? data.feelingsVocabulary
-    : [
+  function computeFeaturedFeelings() {
+    return data && Array.isArray(data.feelingsVocabulary)
+      ? data.feelingsVocabulary
+      : [
         "angry",
         "anxious",
         "afraid",
@@ -60,6 +70,8 @@
         "bitter",
         "jealous",
       ];
+  }
+  let FEATURED_FEELINGS = computeFeaturedFeelings();
 
   const OT_BOOKS = new Set([
     "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy",
@@ -104,14 +116,18 @@
   const Daily = window.GodsPromisesDaily;
   if (!Daily) throw new Error("Daily verse module did not load");
   const DAILY_TZ = Daily.TIME_ZONE;
-  const dailyPool = Daily.dailyPool(promises);
+  let dailyPool = Daily.dailyPool(promises);
 
   function zurichDateKey(now) {
     return Daily.zurichDateKey(now);
   }
 
   function dailyPromiseFor(key) {
-    return Daily.promiseForPool(dailyPool, key);
+    if (catalogReady) return Daily.promiseForPool(dailyPool, key);
+    // Before the catalog lands, the /api/daily payload carries the picks.
+    // Both come from the same picker over the same catalog, so the entry
+    // for a date is identical either way (proven in tests/daily-api).
+    return dailyPayloadEntries.get(key) || null;
   }
 
   function dailyDateLabel(key) {
@@ -281,7 +297,10 @@
     );
   }
 
-  const indexed = promises.map((p) => ({ p, hay: haystack(p) }));
+  function buildIndexed(list) {
+    return list.map((p) => ({ p, hay: haystack(p) }));
+  }
+  let indexed = buildIndexed(promises);
 
   function tokensFromQuery(q) {
     return normalize(q)
@@ -594,6 +613,33 @@
     el.results.innerHTML = html;
   }
 
+  /** Daily view before either the payload or the catalog has arrived. */
+  function showDailyLoading() {
+    if (deck) deck.reset();
+    el.results.classList.remove("results-host--reading");
+    document.body.classList.remove("reading-active");
+    el.results.innerHTML =
+      '<div class="empty" role="status"><h2>Today’s promise</h2><p>Loading today’s verse…</p></div>';
+  }
+
+  /** Search/browse before the catalog has arrived: it is on its way. */
+  function showCatalogLoading() {
+    if (deck) deck.reset();
+    el.results.classList.remove("results-host--reading");
+    document.body.classList.remove("reading-active");
+    el.count.innerHTML = "<strong>Loading</strong> the full catalog…";
+    updateFiltersBadge();
+    el.results.innerHTML =
+      '<div class="empty" role="status"><h2>Loading the promises</h2><p>The full catalog is still on its way. Today’s verse does not wait for it — switch back to “Today’s verse”, or hold on a moment.</p></div>';
+  }
+
+  /** Neither the payload nor the catalog could be loaded. */
+  function showDataMissing() {
+    showEmptyResults(
+      '<div class="empty" role="status"><h2>Data missing</h2><p>Could not load promises. Ensure promises-data.js is present.</p></div>'
+    );
+  }
+
   function rankedMetaFor(i) {
     return lastRankedMeta && lastRankedMeta[i]
       ? {
@@ -810,14 +856,21 @@
     el.count.innerHTML = "";
     updateFiltersBadge();
     if (!p) {
-      showEmptyResults("");
+      // No entry for this date yet: the daily payload or the catalog is
+      // still in flight (or both failed, which keeps the old error state).
+      if (catalogFailed && !dailyPayloadReady) showDataMissing();
+      else showDailyLoading();
       return;
     }
     rememberDailyVerse(todayKey, promiseAt(DAILY_MAX_BACK));
     document.body.classList.add("reading-active");
     const cardFor = (i) => {
       const key = keyAt(i);
-      let cardHtml = renderCard(promiseAt(i), null);
+      const entry = promiseAt(i);
+      if (!entry) {
+        return `<li class="card card--daily" data-daily-date="${escapeHtml(key)}"><blockquote class="card-text">Loading…</blockquote></li>`;
+      }
+      let cardHtml = renderCard(entry, null);
       cardHtml = cardHtml.replace('class="card', 'class="card card--daily');
       return cardHtml.replace(/^(\s*<li\b)/, `$1 data-daily-date="${escapeHtml(key)}"`);
     };
@@ -872,6 +925,9 @@
    * day; a past card stays on the same date (its offset grows by one).
    */
   function checkDailyRollover() {
+    // A tab left open across Zurich midnight needs the new day's payload
+    // entry if the catalog has still not arrived.
+    if (!catalogReady) fetchDailyPayload();
     if (!isLanding() || browseMode !== "daily") return;
     const todayKey = zurichDateKey();
     if (todayKey === dailyKeyShown) return;
@@ -889,6 +945,20 @@
 
     updateSmartGuide();
     syncBrowseModes();
+
+    if (!catalogReady) {
+      // Only the daily deck can render before the catalog: it runs on the
+      // /api/daily payload. Everything else waits, with a loading state —
+      // and re-renders from onCatalogReady the moment the catalog lands.
+      if (isLanding() && browseMode === "daily") {
+        paintDailyVerse();
+      } else if (catalogFailed) {
+        showDataMissing();
+      } else {
+        showCatalogLoading();
+      }
+      return;
+    }
 
     if (isLanding()) {
       if (browseMode === "all") {
@@ -1476,11 +1546,75 @@
     auth.onAuthChange(() => renderWhenReady({ preserveLimit: true, preserveIndex: true }));
   }
 
+  /** Swap the full catalog in once promises-data.js arrives. */
+  function onCatalogReady(loaded) {
+    if (catalogReady) return;
+    data = loaded;
+    promises = data.promises;
+    FEATURED_FEELINGS = computeFeaturedFeelings();
+    indexed = buildIndexed(promises);
+    dailyPool = Daily.dailyPool(promises);
+    catalogReady = true;
+    initFilters();
+    renderWhenReady({ preserveIndex: true });
+  }
+
+  function onCatalogFailed() {
+    if (catalogReady) return;
+    catalogFailed = true;
+    render({ preserveIndex: true });
+  }
+
+  function loadCatalogAsync() {
+    const script = document.createElement("script");
+    script.src = "promises-data.js?v=brand-13";
+    script.onload = () => {
+      const loaded = window.GODS_PROMISES_DATA;
+      if (loaded && Array.isArray(loaded.promises)) onCatalogReady(loaded);
+      else onCatalogFailed();
+    };
+    script.onerror = () => onCatalogFailed();
+    (document.body || document.documentElement).appendChild(script);
+  }
+
+  /** Today's verse (and the 60 before it) without waiting for the catalog. */
+  function fetchDailyPayload() {
+    if (catalogReady || typeof fetch !== "function") return;
+    fetch("/api/daily?days=" + (DAILY_MAX_BACK + 1), {
+      credentials: "same-origin",
+    })
+      .then((res) => (res && res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!payload || !payload.entries) return;
+        Object.keys(payload.entries).forEach((key) => {
+          const entry = payload.entries[key];
+          if (entry && entry.id) dailyPayloadEntries.set(key, entry);
+        });
+        dailyPayloadReady = dailyPayloadEntries.size > 0;
+        if (!catalogReady && isLanding() && browseMode === "daily") {
+          paintDailyVerse();
+        }
+      })
+      .catch(() => {});
+  }
+
   initFiltersToggle();
-  initFilters();
   initSmartGuide();
   syncTestamentButtons();
-  renderWhenReady();
+  if (catalogReady) {
+    initFilters();
+    renderWhenReady();
+  } else {
+    // The version select comes from the registry, not the catalog: fill
+    // it now so the filters panel is complete while the catalog loads.
+    if (Versions && Versions.fillSelect && el.version) {
+      Versions.fillSelect(el.version);
+    }
+    updateVersionMeta();
+    renderWhenReady();
+    loadCatalogAsync();
+    fetchDailyPayload();
+  }
 
   // Roll the daily verse over at midnight Zurich while the tab stays open.
   window.setInterval(checkDailyRollover, 60 * 1000);
