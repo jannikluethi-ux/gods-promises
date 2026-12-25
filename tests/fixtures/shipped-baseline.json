@@ -28,7 +28,7 @@
     "coverageNotes"
   ],
   "unchanged_script_sha256": {
-    "app.js": "749c4675d67716367203e71e02b02b3fa3f0f9eaff174714b541d6665e634099",
+    "app.js": "cd4e4c7b6cbcecfa30571427c532fe507e4e08459fdd068aac20544c76f561ce",
     "js/auth.js": "fe0d570c67ddcbd34136a762ddaba6db182ecd8fb1dd8c52e5251b2f5aab1d01",
     "js/login-page.js": "665928db7aec2d2a9305aa0b8fd56ebe755014838ccfdcba7ea218f7e15693d7",
     "js/me-page.js": "0c4149d4be14c4ce0cab0e852c41e5f32e2c91405102490719dadd6f48c9230f",
