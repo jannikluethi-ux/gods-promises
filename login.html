@@ -15,7 +15,27 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#f2ead8" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <link rel="stylesheet" href="styles.css?v=auth-2" />
+    <script>
+      /* Display settings boot: apply the saved colour mode and text size
+         before the stylesheet paints, so there is no flash of the wrong
+         theme. Mirrors js/theme.js - keep the storage keys in sync. */
+      (function () {
+        try {
+          var root = document.documentElement;
+          var mode = localStorage.getItem("gods-promises-theme");
+          if (mode !== "dawn" && mode !== "dusk") {
+            mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dusk" : "dawn";
+          }
+          root.setAttribute("data-theme", mode);
+          var size = localStorage.getItem("gods-promises-text-size");
+          if (size === "2" || size === "3") root.setAttribute("data-text-size", size);
+        } catch (err) {
+          /* Storage unavailable (private mode): the dawn defaults apply. */
+        }
+      })();
+    </script>
+    <script src="js/theme.js?v=theme-1"></script>
+    <link rel="stylesheet" href="styles.css?v=auth-3" />
     <script src="js/analytics.js?v=auth-1"></script>
   </head>
   <body>
@@ -25,6 +45,18 @@
       <div class="header-bar">
         <a class="brand-link" href="index.html"><img class="brand-mark" src="/icons/dawn-mark.svg" alt="" width="28" height="28" style="vertical-align:-7px;margin-right:9px;" />His Promise Daily</a>
         <nav class="site-nav js-auth-nav" aria-label="Account"></nav>
+        <div class="theme-controls" role="group" aria-label="Display settings">
+          <div class="theme-control" role="group" aria-label="Colour theme">
+            <button type="button" class="theme-opt" data-theme-mode="auto" aria-pressed="true">Auto</button>
+            <button type="button" class="theme-opt" data-theme-mode="dawn" aria-pressed="false">Dawn</button>
+            <button type="button" class="theme-opt" data-theme-mode="dusk" aria-pressed="false">Dusk</button>
+          </div>
+          <div class="theme-control" role="group" aria-label="Text size">
+            <button type="button" class="theme-opt theme-opt--size" data-text-size-choice="1" aria-pressed="true">A</button>
+            <button type="button" class="theme-opt theme-opt--size" data-text-size-choice="2" aria-pressed="false">A+</button>
+            <button type="button" class="theme-opt theme-opt--size" data-text-size-choice="3" aria-pressed="false">A++</button>
+          </div>
+        </div>
       </div>
       <p class="eyebrow">Your account</p>
       <h1>Sign in</h1>
