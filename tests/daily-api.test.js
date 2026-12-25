@@ -11,7 +11,7 @@ const { createHandler, dailyEntries, publicEntry, MAX_DAYS } = require('../api/_
 
 const ROOT = path.resolve(__dirname, '..');
 const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'promises.json'), 'utf8')).promises;
-assert.ok(Array.isArray(catalog) && catalog.length === 1188);
+assert.ok(Array.isArray(catalog) && catalog.length === 1192);
 
 function call(handler, url, method) {
   return new Promise((resolve, reject) => {

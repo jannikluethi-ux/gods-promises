@@ -22,7 +22,7 @@ or colliding public URLs. It never rewrites source explanations or trims their t
 The production catalog/JS is rebuilt with those same current WEB spans so the interactive homepage
 and static verse pages agree. Counts and directory text are derived from actual input, not hardcoded.
 
-Current input generates 1,188 verse pages, 62 book groups, 75 topic groups, and 1,460 canonical public
+Current input generates 1,192 verse pages, 64 book groups, 75 topic groups, and 1,467 canonical public
 URLs. Verse URLs are `/verses/{existing-stable-id}.html`. `/browse/` links to every book/topic;
 listings contain at most 30 verse links per page and ordinary pagination links. All public pages are
 reachable from the homepage's quiet browse link with JavaScript disabled.

@@ -4,7 +4,7 @@
 
 The fingerprint file `scripts/kjv_exposure_fingerprints.json` stores hashes only:
 
-- SHA-256 of the pinned upstream download, of the normalized 31,102-verse index, and of the 1,188-passage file
+- SHA-256 of the pinned upstream download, of the normalized 31,102-verse index, and of the 1,192-passage file
 - the git blob ids of those two committed files from the closed pull request that added them
 - 16-hex SHA-256 prefixes of normalized verses and passages, after removing hashes that also match the World English Bible catalog
 

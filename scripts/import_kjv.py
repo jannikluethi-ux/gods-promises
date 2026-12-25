@@ -100,8 +100,8 @@ def load_promises() -> list:
         raise SystemExit("Could not read promises-data.js")
     data = json.loads(match.group(1))
     promises = data.get("promises")
-    if not isinstance(promises, list) or len(promises) != 1188:
-        raise SystemExit(f"Expected 1188 promises, found {0 if not isinstance(promises, list) else len(promises)}")
+    if not isinstance(promises, list) or len(promises) != 1192:
+        raise SystemExit(f"Expected 1192 promises, found {0 if not isinstance(promises, list) else len(promises)}")
     return promises
 
 
@@ -232,12 +232,12 @@ def spans_from_index(index: dict, promises: list) -> dict:
             parts.append(text)
         else:
             passages[pid] = " ".join(parts)
-    if missing or len(passages) != 1188:
+    if missing or len(passages) != 1192:
         preview = "\n".join(missing[:30])
         raise SystemExit(f"Span build failed ({len(passages)} passages):\n{preview}")
     return {
         "translation": "kjv",
-        "passageCount": 1188,
+        "passageCount": 1192,
         "passages": passages,
     }
 
