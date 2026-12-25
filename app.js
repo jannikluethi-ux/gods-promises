@@ -108,6 +108,9 @@
     filtersPanel: document.getElementById("filters-panel"),
     filtersBadge: document.getElementById("filters-badge"),
     smartGuide: document.getElementById("smart-guide"),
+    journeys: document.getElementById("journeys"),
+    journeysList: document.getElementById("journeys-list"),
+    journeyTrail: document.getElementById("journey-trail"),
     browseModes: document.getElementById("browse-modes"),
   };
 
@@ -802,6 +805,174 @@
     if (el.smartGuide) {
       el.smartGuide.hidden = true;
       el.smartGuide.innerHTML = "";
+    }
+  }
+
+  /* —— Promise journeys: trails derived from the discovery studies, with
+     progress kept locally (see js/journeys.js). The smart guide above is
+     untouched; journeys are an added presentation of the same passages. —— */
+  const Journeys = window.GodsPromisesJourneys;
+  let journeysCache = null;
+  let journeyProgress = null;
+  let openJourneyId = null;
+
+  function journeyList() {
+    if (!Journeys || !catalogReady) return [];
+    if (!journeysCache) journeysCache = Journeys.buildJourneys(promises);
+    return journeysCache;
+  }
+
+  function journeyProgressState() {
+    if (journeyProgress === null) {
+      journeyProgress = Journeys ? Journeys.loadProgress() : {};
+    }
+    return journeyProgress;
+  }
+
+  function hydrateJourneyCards() {
+    if (!Versions || !Versions.hydrateCards || !el.journeyTrail || !openJourneyId) return;
+    const journey = Journeys.journeyById(journeyList(), openJourneyId);
+    if (!journey) return;
+    Versions.hydrateCards(el.journeyTrail, journey.steps.map((step) => Journeys.stepPromise(step)));
+  }
+
+  function renderJourneys() {
+    if (!el.journeys || !el.journeysList || !Journeys) return;
+    const list = journeyList();
+    if (!list.length) {
+      el.journeys.hidden = true;
+      return;
+    }
+    const progress = journeyProgressState();
+    el.journeysList.innerHTML = list
+      .map((journey) => {
+        const summary = Journeys.progressSummary(journey, progress);
+        const progressHtml = summary.walked
+          ? ` <span class="journey-chip-progress">${escapeHtml(summary.label)}</span>`
+          : "";
+        const expanded = journey.id === openJourneyId ? "true" : "false";
+        return `<button type="button" class="journey-chip" data-journey-open="${escapeHtml(journey.id)}" data-theme="${escapeHtml(journey.topic)}" aria-expanded="${expanded}" aria-controls="journey-trail">${escapeHtml(journey.title)}${progressHtml}</button>`;
+      })
+      .join("");
+    el.journeys.hidden = false;
+    if (openJourneyId) renderJourneyTrail();
+  }
+
+  function journeyStepHtml(journey, step, index, progress) {
+    const walked = Journeys.isWalked(progress, journey.id, step.id);
+    const total = journey.steps.length;
+    const label = walked
+      ? `Step ${index + 1} of ${total}: ${step.reference}. Walked — activate to undo.`
+      : `Step ${index + 1} of ${total}: ${step.reference}. Not walked yet — activate to mark as walked.`;
+    const mark = walked ? "✓" : String(index + 1);
+    const why = step.why
+      ? `<p class="journey-why">${step.roleLabel ? `<span class="journey-role">${escapeHtml(step.roleLabel)}</span> ` : ""}${escapeHtml(step.why)}</p>`
+      : "";
+    const body = step.promise ? cardShell(step.promise) : supplementCard(Journeys.stepPromise(step));
+    return `<li class="journey-step${walked ? " is-walked" : ""}" data-step-id="${escapeHtml(step.id)}">
+      <button type="button" class="journey-node" data-journey-step="${escapeHtml(step.id)}" aria-pressed="${walked ? "true" : "false"}" aria-label="${escapeHtml(label)}"><span class="journey-node-mark" aria-hidden="true">${mark}</span></button>
+      <div class="journey-step-body">${why}${body}</div>
+    </li>`;
+  }
+
+  function renderJourneyTrail() {
+    if (!el.journeyTrail || !Journeys) return;
+    const journey = Journeys.journeyById(journeyList(), openJourneyId);
+    if (!journey) {
+      el.journeyTrail.innerHTML = "";
+      return;
+    }
+    const progress = journeyProgressState();
+    const summary = Journeys.progressSummary(journey, progress);
+    const done = summary.complete
+      ? ` <span class="journey-done">Trail walked — well done.</span>`
+      : "";
+    const reset = summary.walked
+      ? `<button type="button" class="journey-reset" data-journey-reset>Start again</button>`
+      : "";
+    el.journeyTrail.innerHTML = `<div class="journey-trail" data-theme="${escapeHtml(journey.topic)}">
+      <div class="journey-head">
+        <button type="button" class="journey-back" data-journey-close>← All journeys</button>
+        <h3>${escapeHtml(journey.title)}</h3>
+        <p>${escapeHtml(journey.intro)}</p>
+        <p class="journey-progress-row"><span class="journey-progress" role="status">${escapeHtml(summary.label)}</span>${done}${reset}</p>
+      </div>
+      <ol class="journey-trail-list">${journey.steps.map((step, i) => journeyStepHtml(journey, step, i, progress)).join("")}</ol>
+    </div>`;
+    hydrateJourneyCards();
+  }
+
+  function refreshJourneyProgressUi(journey) {
+    if (!Journeys || !journey) return;
+    const progress = journeyProgressState();
+    const summary = Journeys.progressSummary(journey, progress);
+    if (el.journeyTrail) {
+      const progressEl = el.journeyTrail.querySelector(".journey-progress");
+      if (progressEl) progressEl.textContent = summary.label;
+    }
+    if (el.journeysList) {
+      const chip = el.journeysList.querySelector(`[data-journey-open="${journey.id}"]`);
+      if (chip) {
+        const label = chip.querySelector(".journey-chip-progress");
+        if (summary.walked) {
+          if (label) label.textContent = summary.label;
+          else chip.insertAdjacentHTML("beforeend", ` <span class="journey-chip-progress">${escapeHtml(summary.label)}</span>`);
+        } else if (label) {
+          label.remove();
+        }
+      }
+    }
+  }
+
+  function initJourneys() {
+    if (!el.journeys || !Journeys) return;
+    if (UI && UI.bindFavoriteClicks && el.journeyTrail) {
+      UI.bindFavoriteClicks(el.journeyTrail);
+    }
+    el.journeys.addEventListener("click", (e) => {
+      const open = e.target.closest("[data-journey-open]");
+      if (open) {
+        openJourneyId = openJourneyId === open.dataset.journeyOpen ? null : open.dataset.journeyOpen;
+        renderJourneys();
+        return;
+      }
+      if (e.target.closest("[data-journey-close]")) {
+        openJourneyId = null;
+        renderJourneys();
+        return;
+      }
+      if (!openJourneyId) return;
+      const journey = Journeys.journeyById(journeyList(), openJourneyId);
+      if (!journey) return;
+      if (e.target.closest("[data-journey-reset]")) {
+        journeyProgress = Journeys.resetJourney(journeyProgressState(), journey.id);
+        Journeys.saveProgress(journeyProgress);
+        renderJourneys();
+        return;
+      }
+      const node = e.target.closest("[data-journey-step]");
+      if (node) {
+        journeyProgress = Journeys.toggleWalked(journeyProgressState(), journey.id, node.dataset.journeyStep);
+        Journeys.saveProgress(journeyProgress);
+        const walked = Journeys.isWalked(journeyProgress, journey.id, node.dataset.journeyStep);
+        const item = node.closest(".journey-step");
+        if (item) item.classList.toggle("is-walked", walked);
+        node.setAttribute("aria-pressed", walked ? "true" : "false");
+        const index = journey.steps.findIndex((step) => step.id === node.dataset.journeyStep);
+        const step = journey.steps[index];
+        node.setAttribute(
+          "aria-label",
+          walked
+            ? `Step ${index + 1} of ${journey.steps.length}: ${step.reference}. Walked — activate to undo.`
+            : `Step ${index + 1} of ${journey.steps.length}: ${step.reference}. Not walked yet — activate to mark as walked.`
+        );
+        const mark = node.querySelector(".journey-node-mark");
+        if (mark) mark.textContent = walked ? "✓" : String(index + 1);
+        refreshJourneyProgressUi(journey);
+      }
+    });
+    if (Versions && Versions.onChange) {
+      Versions.onChange(hydrateJourneyCards);
     }
   }
 
@@ -1557,6 +1728,7 @@
     catalogReady = true;
     initFilters();
     renderWhenReady({ preserveIndex: true });
+    renderJourneys();
   }
 
   function onCatalogFailed() {
@@ -1600,10 +1772,12 @@
 
   initFiltersToggle();
   initSmartGuide();
+  initJourneys();
   syncTestamentButtons();
   if (catalogReady) {
     initFilters();
     renderWhenReady();
+    renderJourneys();
   } else {
     // The version select comes from the registry, not the catalog: fill
     // it now so the filters panel is complete while the catalog loads.

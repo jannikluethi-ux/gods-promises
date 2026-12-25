@@ -39,6 +39,7 @@
     </script>
     <script src="js/theme.js?v=theme-1"></script>
     <link rel="stylesheet" href="styles.css?v=shell-11" />
+    <link rel="stylesheet" href="js/journeys.css?v=journey-1" />
     <!-- The 1.6 MB catalog no longer blocks first paint: app.js boots
          from the small /api/daily payload (today's verse + the past 60
          days) and loads promises-data.js asynchronously in the
@@ -205,6 +206,13 @@
 
       <div id="smart-guide" class="smart-guide" hidden aria-live="polite"></div>
 
+      <section id="journeys" class="journeys" aria-labelledby="journeys-heading" hidden>
+        <h2 id="journeys-heading">Promise journeys</h2>
+        <p class="journeys-intro">Short trails of promises for how you feel, or around a theme. Walk one in order, mark each step as you go, and pick it up where you left off — your progress stays on this device.</p>
+        <div class="journeys-list" id="journeys-list" role="group" aria-label="Choose a journey"></div>
+        <div id="journey-trail"></div>
+      </section>
+
     </main>
 
     <footer class="site-footer">
@@ -235,6 +243,7 @@
     <script src="js/discovery-data.js?v=discover-1"></script>
     <script src="js/discovery.js?v=discover-3"></script>
     <script src="js/filter-studies.js?v=discover-3"></script>
+    <script src="js/journeys.js?v=journey-1"></script>
     <script src="app.js?v=shell-12"></script>
     <script src="js/subscribe.js?v=auth-1"></script>
   </body>
