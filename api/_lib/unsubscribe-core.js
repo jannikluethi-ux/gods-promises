@@ -31,11 +31,11 @@ function page(title, body) {
   <meta name="robots" content="noindex, nofollow" />
   <title>${title}</title>
   <style>
-    body { margin: 0; background: #e1e9f1; color: #1a2230; font-family: Georgia, "Times New Roman", serif; }
+    body { margin: 0; background: #f2ead8; color: #2b2115; font-family: Georgia, "Times New Roman", serif; }
     main { max-width: 34rem; margin: 0 auto; padding: 4rem 1.5rem; }
     h1 { font-weight: 400; font-size: 1.8rem; }
-    p, a { font-family: Arial, Helvetica, sans-serif; color: #3b4556; line-height: 1.55; }
-    a { color: #3d5470; }
+    p, a { font-family: Arial, Helvetica, sans-serif; color: #4a3f30; line-height: 1.55; }
+    a { color: #9c7218; }
   </style>
 </head>
 <body>
