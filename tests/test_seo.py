@@ -115,6 +115,34 @@ class StaticSeoTests(unittest.TestCase):
                 self.assertEqual(widgets[0]["data-fb-version"], site.explain_version())
                 self.assertEqual(widgets[0]["data-fb-source"], "verse_page")
 
+    def test_verse_pages_link_reading_layer_and_structure(self):
+        # Every shelled page (verse + browse) links the reading stylesheet,
+        # cache-busted by content digest like the other sheets.
+        digest = site.asset_digest(site.ROOT, "verse-pages.css")
+        for name in ("verses/gen-1-28.html", "browse/index.html",
+                     "browse/books/genesis.html", "browse/topics/hope.html"):
+            doc = self.documents[name]
+            self.assertIn(f"/verse-pages.css?v={digest}",
+                          [link.get("href") for link in doc.links if link.get("rel") == "stylesheet"], name)
+        self.assertEqual((self.output / "verse-pages.css").read_bytes(),
+                         (site.ROOT / "verse-pages.css").read_bytes())
+        # Verse pages carry the reading structure: verse-styled body class,
+        # the reference line under the verse, the quiet explanation block,
+        # topic chips in the shared .tag/data-theme colours, and a way home.
+        verse_html = (self.output / "verses/gen-1-28.html").read_text()
+        entry = next(e for e in self.records if e["id"] == "gen-1-28")
+        self.assertIn('<body class="page-browse page-verse">', verse_html)
+        self.assertIn(f'<p class="verse-ref">{entry["reference"]} '
+                      '<span class="verse-ref-version">· World English Bible (WEB)</span></p>', verse_html)
+        self.assertIn('<section class="verse-explanation" aria-labelledby="explanation-heading">', verse_html)
+        for theme in entry["themes"]:
+            self.assertIn(f'<a class="tag" data-theme="{theme}" href="/browse/topics/{theme}.html">', verse_html)
+        self.assertIn('<p class="verse-today"><a href="/">Read today\'s promise</a></p>', verse_html)
+        # Browse pages keep the plain shell class (lighter subset only).
+        browse_html = (self.output / "browse/topics/hope.html").read_text()
+        self.assertIn('<body class="page-browse">', browse_html)
+        self.assertNotIn("verse-ref", browse_html)
+
     def test_metadata_unique_and_complete(self):
         titles, descriptions, canonicals, headings = set(), set(), set(), set()
         for name, doc in self.documents.items():
@@ -294,7 +322,7 @@ class StaticSeoTests(unittest.TestCase):
     def test_build_uses_latest_sources_and_validates_counts(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            for name in site.SOURCE_PAGES + ("styles.css", "browse.css", "app.js", "promises.json", "og-image.png", "sw.js", "manifest.webmanifest"):
+            for name in site.SOURCE_PAGES + ("styles.css", "browse.css", "verse-pages.css", "app.js", "promises.json", "og-image.png", "sw.js", "manifest.webmanifest"):
                 shutil.copy2(site.ROOT / name, root / name)
             shutil.copytree(site.ROOT / "icons", root / "icons")
             (root / "email").mkdir()
@@ -357,6 +385,7 @@ class StaticSeoTests(unittest.TestCase):
                        ("/browse/topics/hope.html", "text/html"),
                        ("/verses/gen-1-28.html", "text/html"),
                        ("/styles.css", "text/css"), ("/browse.css", "text/css"),
+                       ("/verse-pages.css", "text/css"),
                        ("/app.js", "javascript"), ("/data/explanations.json", "application/json"),
                        ("/og-image.png", "image/png"),
                        ("/email/hpd-wordmark.png", "image/png"),

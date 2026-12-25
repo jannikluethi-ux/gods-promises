@@ -233,13 +233,14 @@ def groups_for(records):
 
 
 def page_shell(title, description, path, heading, content, root=ROOT, json_ld=None, og_type="website",
-               scripts=(), image_path=None, image_width=None, image_height=None):
+               scripts=(), image_path=None, image_width=None, image_height=None,
+               body_class="page-browse"):
     source = (root / "index.html").read_text(encoding="utf-8")
     # Reuse the existing font and favicon, while cache-busting each changed stylesheet by content.
     links = re.findall(r"<link\b[^>]*>", source, re.S)
     links = [link for link in links if 'rel="preconnect"' in link or 'rel="icon"' in link
              or "fonts.googleapis.com/css" in link]
-    for name in ("styles.css", "browse.css"):
+    for name in ("styles.css", "browse.css", "verse-pages.css"):
         links.append(f'<link rel="stylesheet" href="/{name}?v={asset_digest(root, name)}" />')
     links.append('<link rel="manifest" href="/manifest.webmanifest" />')
     links.append('<meta name="theme-color" content="#f2ead8" />')
@@ -254,7 +255,7 @@ def page_shell(title, description, path, heading, content, root=ROOT, json_ld=No
     {metadata(title, description, path, json_ld=json_ld, og_type=og_type, image_path=image_path, image_width=image_width, image_height=image_height)}
     {chr(10).join(links)}
   </head>
-  <body class="page-browse">
+  <body class="{html(body_class)}">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header site-header--compact"><div class="header-bar">
       <a class="brand-link" href="/">{NAME}</a>
@@ -279,8 +280,9 @@ def verse_page(entry, books, root=ROOT):
     title = f"{reference} — His Promise Daily"
     # Prefix the reference so identical explanations stay unique in meta descriptions.
     description = meta_description(f"{reference}. {entry['explanation']}")
-    topics = " · ".join(f'<a href="{html(listing_path("topics", t))}">{html(t.replace("-", " "))}</a>'
-                        for t in dict.fromkeys(entry["themes"]))
+    topics = "\n        ".join(
+        f'<a class="tag" data-theme="{html(t)}" href="{html(listing_path("topics", t))}">{html(t.replace("-", " "))}</a>'
+        for t in dict.fromkeys(entry["themes"]))
     siblings = books[entry["book"]]
     position = next(i for i, e in enumerate(siblings) if e["id"] == entry["id"])
     adjacent = []
@@ -291,16 +293,17 @@ def verse_page(entry, books, root=ROOT):
             adjacent.append(f'<a href="{verse_path(e)}">{label}: {html(e["reference"])}</a>')
     content = f'''<p class="catalog-crumb"><a href="/browse/">All books and topics</a> / <a href="{html(listing_path('books', entry['book']))}">{html(entry['book'])}</a></p>
       <article class="catalog-verse">
-        <h2 class="card-ref">World English Bible (WEB)</h2>
         <blockquote class="card-text">{html(entry['text'])}</blockquote>
+        <p class="verse-ref">{html(reference)} <span class="verse-ref-version">· World English Bible (WEB)</span></p>
         <p class="catalog-share"><button type="button" class="share-btn" data-share-id="{html(entry['id'])}" data-share-ref="{html(reference)}">Share</button></p>
-        <section aria-labelledby="explanation-heading"><h2 id="explanation-heading">Explanation</h2>
+        <section class="verse-explanation" aria-labelledby="explanation-heading"><h2 id="explanation-heading">Explanation</h2>
           <p class="card-explain-text">{html(entry['explanation'])}</p>
           <section class="fb" data-fb-verse="{html(entry['id'])}" data-fb-version="{html(explain_version(root))}" data-fb-source="verse_page" aria-label="Feedback on this explanation"></section></section>
         <p class="catalog-note">The explanation is an original summary, not additional Bible text.</p>
-        <nav aria-label="Related topics">{topics}</nav>
+        <nav class="verse-topics" aria-label="Related topics">{topics}</nav>
       </article>
-      <nav class="catalog-pagination" aria-label="More promises in this book">{' · '.join(adjacent)}</nav>'''
+      <nav class="catalog-pagination" aria-label="More promises in this book">{' · '.join(adjacent)}</nav>
+      <p class="verse-today"><a href="/">Read today's promise</a></p>'''
     path = verse_path(entry)
     image = absolute_url(share_image_path(entry, root))
     schema = verse_json_ld(entry, title, description, path, image=image)
@@ -308,7 +311,8 @@ def verse_page(entry, books, root=ROOT):
                       json_ld=schema, og_type="article",
                       scripts=("js/share.js", "js/feedback.js", "js/pwa.js"),
                       image_path=share_image_path(entry, root),
-                      image_width=SHARE_IMAGE_WIDTH, image_height=SHARE_IMAGE_HEIGHT)
+                      image_width=SHARE_IMAGE_WIDTH, image_height=SHARE_IMAGE_HEIGHT,
+                      body_class="page-browse page-verse")
 
 
 def listing_page(kind, value, entries, page, root=ROOT):
@@ -483,7 +487,7 @@ def build(target="production", root=ROOT):
     if target == "production":
         for name in SOURCE_PAGES:
             (output / name).write_text(source_page(name, root), encoding="utf-8")
-        for name in ("styles.css", "browse.css", "app.js", "og-image.png", "sw.js", "manifest.webmanifest"):
+        for name in ("styles.css", "browse.css", "verse-pages.css", "app.js", "og-image.png", "sw.js", "manifest.webmanifest"):
             shutil.copy2(root / name, output / name)
         shutil.copytree(root / "icons", output / "icons")
         copy_email_wordmark(output, root)
