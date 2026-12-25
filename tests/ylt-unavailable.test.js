@@ -268,7 +268,8 @@ function append(parent, child) {
   const terms = fs.readFileSync(path.join(ROOT, 'terms.html'), 'utf8');
   assert.match(terms, /Young's Literal Translation is not offered/);
   assert.equal(/offered \(ASV, YLT/i.test(terms), false);
-  assert.equal(/King James|Authorized Version|translation=kjv/i.test(terms), false);
+  assert.match(terms, /King James Version \(KJV\) by default where the site is allowed to serve it/);
+  assert.match(terms, /a server gate decides this per request/);
   const support = fs.readFileSync(path.join(ROOT, 'support.html'), 'utf8');
   assert.equal(/Young's Literal Translation|\bYLT\b/.test(support), false);
   const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
