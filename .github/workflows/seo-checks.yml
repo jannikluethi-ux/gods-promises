@@ -35,3 +35,11 @@ jobs:
       - run: node tests/discovery.test.js
       - run: node tests/discovery-meanings.test.js
       - run: node tests/filter-presentation.test.js
+      - run: node tests/subscribe.test.js
+      - run: node tests/kjv-gate.test.js
+      - run: node tests/kjv-access.test.js
+      - run: node tests/kjv-parity.test.js
+      - run: node tests/daily-api.test.js
+      - run: node tests/lazy-boot.test.js
+      - run: node tests/theme.test.js
+      - run: node tests/journeys.test.js
