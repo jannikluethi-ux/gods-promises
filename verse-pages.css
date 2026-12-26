@@ -129,6 +129,48 @@ body.page-browse {
   text-align: center;
 }
 
+/* —— Signup: a quiet invitation after the reading, in the same register
+   as the explanation block — tinted paper under a soft gold rule, centred,
+   with the shared pill form (styles.css) set into it. Every colour is a
+   theme variable, so the block follows dusk mode like the rest. —— */
+.page-verse .verse-signup {
+  margin-top: 2rem;
+  padding: 1.5rem clamp(1.1rem, 4vw, 1.6rem) 1.35rem;
+  text-align: center;
+  background: var(--paper-2);
+  border-top: 2px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+}
+
+.page-verse .verse-signup h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+
+.page-verse .verse-signup p {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.page-verse .verse-signup .subscribe-row {
+  max-width: 26rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.page-verse .verse-signup .subscribe-status {
+  margin-bottom: 0;
+}
+
+.page-verse .verse-signup .subscribe-privacy {
+  margin: 0.6rem 0 0;
+}
+
 /* Topic chips: the shared .tag pill with its per-topic colour dot,
    centred and hushed under the explanation. */
 .page-verse .verse-topics {
@@ -170,5 +212,18 @@ body.page-browse {
   .page-verse .verse-explanation {
     margin-top: 1.6rem;
     padding: 1.15rem 1rem 1.25rem;
+  }
+
+  .page-verse .verse-signup {
+    margin-top: 1.6rem;
+    padding: 1.25rem 1rem 1.15rem;
+  }
+}
+
+/* Print keeps the verse and nothing else (see the print block in
+   styles.css): the signup invitation stays on screen. */
+@media print {
+  .page-verse .verse-signup {
+    display: none !important;
   }
 }
