@@ -195,7 +195,7 @@ class StaticSeoTests(unittest.TestCase):
         page_feelings = {page["feeling"] for page in pages}
         all_feelings = [feeling for feeling, _ in site._feeling_studies()]
         self.assertEqual(len(list((self.output / "feelings").glob("*.html"))), len(pages))
-        self.assertEqual(len(self.paths), 1467 + len(pages))
+        self.assertEqual(len(self.paths), 1472 + len(pages))
         subscribe_src = f'/js/subscribe.js?v={site.asset_digest(site.ROOT, "js/subscribe.js")}'
         for feeling in all_feelings:
             exists = (self.output / "feelings" / f"{feeling}.html").exists()

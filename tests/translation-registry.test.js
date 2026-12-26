@@ -117,7 +117,7 @@ const OT_NAMES = [
     assert.deepEqual(plain(derived), plain(parsed), passage.id);
     seenBooks.add(passage.book);
   }
-  assert.equal(data.promises.length, 1192);
+  assert.equal(data.promises.length, 1197);
   assert.ok(seenBooks.size >= 60);
 
   const supplement = refs.fromPassage({
@@ -226,5 +226,5 @@ const OT_NAMES = [
   assert.equal(/translation=kjv/i.test(registrySource), false);
   assert.equal(/ylt/i.test(registrySource), false);
 
-  console.log('translation registry: 66 book codes; 1192 passage ids unchanged; enabled translations web, kjv (gated), asv, darby, dra');
+  console.log('translation registry: 66 book codes; 1197 passage ids unchanged; enabled translations web, kjv (gated), asv, darby, dra');
 })();

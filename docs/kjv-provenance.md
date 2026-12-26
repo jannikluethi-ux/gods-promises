@@ -11,7 +11,7 @@ The master is the file labeled King James Version (1769) in [scrollmapper/bible_
 - Canon: 66 Protestant books, no Apocrypha
 - Checked on 2026-11-13: 66 books, 1,189 chapters, 31,102 verses, no duplicate keys, no missing verse numbers
 - Book names are mapped onto the catalog names (`1 Samuel`, `Psalms`, `Revelation`, and so on)
-- The passage file uses the same promise ids and verse ranges as `promises-data.js` (1,192 spans)
+- The passage file uses the same promise ids and verse ranges as `promises-data.js` (1,197 spans)
 
 `python3 scripts/import_kjv.py --fetch` downloads that URL, refuses a checksum mismatch, checks `scripts/kjv_versification.json`, and writes `api/_lib/kjv-spans.generated.json`. That file is gitignored. The production build runs the fetch before `scripts/build_site.py`. The span file is listed only in the `api/kjv.js` function bundle. It is not copied into `dist`.
 

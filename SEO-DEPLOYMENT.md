@@ -22,8 +22,8 @@ or colliding public URLs. It never rewrites source explanations or trims their t
 The production catalog/JS is rebuilt with those same current WEB spans so the interactive homepage
 and static verse pages agree. Counts and directory text are derived from actual input, not hardcoded.
 
-Current input generates 1,192 verse pages, 64 book groups, 75 topic groups, 10 feeling pages, and
-1,477 canonical public URLs. Verse URLs are `/verses/{existing-stable-id}.html`; feeling ("situation")
+Current input generates 1,197 verse pages, 64 book groups, 75 topic groups, 16 feeling pages, and
+1,488 canonical public URLs. Verse URLs are `/verses/{existing-stable-id}.html`; feeling ("situation")
 pages are `/feelings/{feeling}.html` for every feeling whose discovery study ranks at least five
 catalog promises. `/browse/` links to every book/topic and feeling page;
 listings contain at most 30 verse links per page and ordinary pagination links. All public pages are
