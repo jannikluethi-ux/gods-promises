@@ -227,3 +227,151 @@ body.page-browse {
     display: none !important;
   }
 }
+
+/* —— Feeling pages: the situation pages ("Bible verses for when you
+   feel …"). A calmer list register than the single-verse reading room:
+   the heading and intro centre over the column, each promise is a small
+   dawn card with the verse first and its explanation quiet underneath,
+   and the shared signup block keeps the verse pages' styling. —— */
+.page-feeling .catalog-page h1 {
+  text-align: center;
+}
+
+.page-feeling .catalog-crumb {
+  text-align: center;
+  margin-bottom: 1.1rem;
+}
+
+.page-feeling .feeling-intro {
+  max-width: 34rem;
+  margin: 0 auto 1.9rem;
+  text-align: center;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.page-feeling .feeling-verse {
+  margin-bottom: 1.25rem;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 95% 55% at 50% -12%, var(--dawn-glow), transparent 66%),
+    linear-gradient(180deg, #fffdf6 0%, #fdf6e3 100%);
+  border-color: var(--accent-line);
+}
+
+.page-feeling .feeling-verse .card-text {
+  margin: 0.25rem auto 0;
+  max-width: 30em;
+  font-size: 1.28rem;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+/* The reference beneath the verse, in the same voice as verse pages;
+   here it is the link through to the verse's own page. */
+.page-feeling .verse-ref {
+  margin: 1rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--accent);
+}
+
+.page-feeling .verse-ref a {
+  color: inherit;
+}
+
+.page-feeling .verse-ref-version {
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+/* The explanation sits under the verse in the quieter register:
+   left-aligned, smaller, muted - the verse always reads first. */
+.page-feeling .feeling-verse .card-explain-text {
+  max-width: 32rem;
+  margin: 1rem auto 0;
+  text-align: left;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--ink-muted);
+}
+
+/* The journey invitation and the way to other feelings: quiet sections
+   in the explanation block's register. */
+.page-feeling .feeling-journey {
+  margin-top: 2rem;
+  padding: 1.35rem clamp(1.1rem, 4vw, 1.6rem) 1.45rem;
+  background: var(--paper-2);
+  border-top: 2px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+}
+
+.page-feeling .feeling-journey h2,
+.page-feeling .feeling-related h2 {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.page-feeling .feeling-journey p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.page-feeling .feeling-related {
+  margin-top: 2rem;
+}
+
+/* The signup block mirrors the verse pages' block exactly (same markup,
+   same shared form styling); it is the page's closing invitation. */
+.page-feeling .verse-signup {
+  margin-top: 2rem;
+  padding: 1.5rem clamp(1.1rem, 4vw, 1.6rem) 1.35rem;
+  text-align: center;
+  background: var(--paper-2);
+  border-top: 2px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+}
+
+.page-feeling .verse-signup h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+
+.page-feeling .verse-signup p {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.page-feeling .verse-signup .subscribe-row {
+  max-width: 26rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.page-feeling .verse-signup .subscribe-status {
+  margin-bottom: 0;
+}
+
+.page-feeling .verse-signup .subscribe-privacy {
+  margin: 0.6rem 0 0;
+}
+
+@media print {
+  .page-feeling .verse-signup {
+    display: none !important;
+  }
+}
