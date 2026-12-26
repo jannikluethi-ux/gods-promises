@@ -461,7 +461,7 @@ def page_shell(title, description, path, heading, content, root=ROOT, json_ld=No
     <footer class="site-footer">
       <p class="footer-operator">His Promise Daily · Jannik Luethi</p>
       <p>Scripture: World English Bible (WEB, public domain). Explanations are original short summaries, informed by public-domain commentaries.</p>
-      <p class="footer-links"><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/about.html">About</a> · <a href="/contact.html">Contact</a> · <a class="footer-support" href="/support.html">Support this site</a></p>
+      <p class="footer-links"><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/about.html">About</a> · <a href="/contact.html">Contact</a> · <a class="footer-support" href="/support.html">Support this site</a> · <a href="https://www.instagram.com/hispromise.daily/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.pinterest.com/hispromisedaily/" target="_blank" rel="noopener">Pinterest</a></p>
     </footer>
   </body>
 </html>
