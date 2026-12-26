@@ -180,6 +180,62 @@ class StaticSeoTests(unittest.TestCase):
         homepage = (self.output / "index.html").read_text()
         self.assertEqual(homepage.count('id="subscribe-form"'), 1)
 
+    def test_feeling_pages(self):
+        # One static page per feeling whose discovery study ranks at least
+        # FEELING_MIN_PROMISES catalog promises; thinner studies are
+        # skipped, never padded. Each page carries its ranked references
+        # in engine order (cards whose blockquotes are the catalog WEB
+        # texts - so no other translation can appear), the shared signup
+        # block, a journey link when a journey exists for the feeling,
+        # and 3-4 links to other feeling pages. The browse directory
+        # links every feeling page from its "How are you feeling?"
+        # section. tests/feeling-pages.test.js cross-checks the ranking
+        # against the real JS discovery engine.
+        pages = site.feeling_pages(self.records)
+        page_feelings = {page["feeling"] for page in pages}
+        all_feelings = [feeling for feeling, _ in site._feeling_studies()]
+        self.assertEqual(len(list((self.output / "feelings").glob("*.html"))), len(pages))
+        self.assertEqual(len(self.paths), 1467 + len(pages))
+        subscribe_src = f'/js/subscribe.js?v={site.asset_digest(site.ROOT, "js/subscribe.js")}'
+        for feeling in all_feelings:
+            exists = (self.output / "feelings" / f"{feeling}.html").exists()
+            self.assertEqual(exists, feeling in page_feelings, feeling)
+        for page in pages:
+            feeling = page["feeling"]
+            with self.subTest(feeling=feeling):
+                self.assertGreaterEqual(len(page["entries"]), site.FEELING_MIN_PROMISES)
+                self.assertLessEqual(len(page["entries"]), site.FEELING_PAGE_SIZE)
+                name = f"feelings/{feeling}.html"
+                doc = self.documents[name]
+                text = (self.output / name).read_text()
+                self.assertEqual(doc.values["title"], [site.feeling_title(feeling, len(page["entries"]))])
+                self.assertEqual(doc.metadata("description"),
+                                 [site.feeling_description(feeling, page["entries"])])
+                self.assertEqual(doc.values["h1"], [f"Bible verses for when you feel {feeling}"])
+                # Cards in ranked order: verse links and WEB texts alike.
+                verse_links = [href for href in doc.anchors if href.startswith("/verses/")]
+                self.assertEqual(verse_links, [site.verse_path(e) for e in page["entries"]])
+                self.assertEqual(doc.values["blockquote"], [e["text"] for e in page["entries"]])
+                self.assertEqual(doc.values["explanation"], [e["explanation"] for e in page["entries"]])
+                # The shared signup block, exactly once, driven by subscribe.js.
+                self.assertEqual(text.count('id="subscribe-form"'), 1)
+                self.assertIn(f'<script src="{subscribe_src}" defer></script>', text)
+                # Journey link exactly when the feeling has a journey.
+                if page["journey_steps"]:
+                    self.assertIn('href="/#journeys"', text)
+                    self.assertIn(f"“When you feel {feeling}” journey", text)
+                else:
+                    self.assertNotIn('href="/#journeys"', text)
+                # 3-4 related feeling pages, all real, never itself.
+                related_links = [href for href in doc.anchors
+                                 if href.startswith("/feelings/") and href != site.feeling_path(feeling)]
+                self.assertEqual(related_links, [site.feeling_path(f) for f in page["related"]])
+                self.assertTrue(3 <= len(related_links) <= 4)
+        directory = self.documents["browse/index.html"]
+        self.assertIn("How are you feeling?", (self.output / "browse/index.html").read_text())
+        feeling_links = [href for href in directory.anchors if href.startswith("/feelings/")]
+        self.assertEqual(feeling_links, [site.feeling_path(page["feeling"]) for page in pages])
+
     def test_metadata_unique_and_complete(self):
         titles, descriptions, canonicals, headings = set(), set(), set(), set()
         for name, doc in self.documents.items():
