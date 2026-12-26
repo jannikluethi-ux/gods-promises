@@ -1133,6 +1133,16 @@ a:hover {
   color: var(--ink-faint);
 }
 
+.email-signup .follow-along {
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  margin: 0.5rem 0 0;
+}
+
+.email-signup .follow-along a {
+  color: var(--accent);
+}
+
 /* —— Results meta —— */
 
 .results-meta {
