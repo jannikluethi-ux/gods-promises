@@ -40,6 +40,14 @@ jobs:
           node tests/discovery.test.js
           node tests/discovery-meanings.test.js
           node tests/filter-presentation.test.js
+          node tests/subscribe.test.js
+          node tests/kjv-gate.test.js
+          node tests/kjv-access.test.js
+          node tests/kjv-parity.test.js
+          node tests/daily-api.test.js
+          node tests/lazy-boot.test.js
+          node tests/theme.test.js
+          node tests/journeys.test.js
       - name: Build migration artifact (never upload production dist)
         run: python3 scripts/build_site.py --target migration
       - uses: actions/upload-pages-artifact@v3
