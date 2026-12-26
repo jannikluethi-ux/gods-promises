@@ -144,6 +144,35 @@ class StaticSeoTests(unittest.TestCase):
         self.assertIn('<body class="page-browse">', browse_html)
         self.assertNotIn("verse-ref", browse_html)
 
+    def test_verse_pages_carry_wallpaper_link(self):
+        # Every verse page offers its own verse as a phone wallpaper: one
+        # download link in the share row, pointing at the og endpoint's
+        # wallpaper format for that verse (absolute URL, the same pattern
+        # as the page's og:image, so the link crawler's static-file rule
+        # for root-relative anchors is untouched). No other generated page
+        # carries it.
+        for entry in self.records:
+            name = f"verses/{entry['id']}.html"
+            text = (self.output / name).read_text()
+            href = site.absolute_url(site.wallpaper_path(entry))
+            with self.subTest(page=name):
+                self.assertEqual(text.count('class="wallpaper-link"'), 1)
+                self.assertIn(
+                    f'<a class="wallpaper-link" href="{href}" download>Phone wallpaper</a>',
+                    text)
+                self.assertIn("format=wallpaper", href)
+                # In the share row: after the verse reference, before the
+                # explanation block.
+                self.assertLess(text.index('<p class="verse-ref">'),
+                                text.index('class="wallpaper-link"'))
+                self.assertLess(text.index('class="wallpaper-link"'),
+                                text.index('<section class="verse-explanation"'))
+        for path in sorted((self.output / "browse").rglob("*.html")) + \
+                sorted((self.output / "feelings").glob("*.html")):
+            with self.subTest(page=str(path.relative_to(self.output))):
+                self.assertNotIn("wallpaper-link", path.read_text())
+                self.assertNotIn("format=wallpaper", path.read_text())
+
     def test_verse_pages_carry_signup_block(self):
         # Every generated verse page carries the compact signup block with
         # the exact homepage form contract (same ids the shared

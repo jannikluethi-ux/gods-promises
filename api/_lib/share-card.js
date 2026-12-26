@@ -1,7 +1,9 @@
 /**
- * Square share card for one verse: dawn mark, Yellowtail script wordmark and
- * italic verse, gold reference, warm cream field. Used by /api/og and local
- * previews. Fonts are read from disk. No network and no secrets.
+ * Share cards for one verse: dawn mark, Yellowtail script wordmark and
+ * italic verse, gold reference, warm cream field. Two formats share the
+ * identity: the square card (1080x1080) and the phone wallpaper
+ * (1080x1920, with a hispromisedaily.com footer). Used by /api/og and
+ * local previews. Fonts are read from disk. No network and no secrets.
  */
 "use strict";
 
@@ -13,6 +15,8 @@ const { Resvg } = require("@resvg/resvg-js");
 
 const WIDTH = 1080;
 const HEIGHT = 1080;
+const WALLPAPER_WIDTH = 1080;
+const WALLPAPER_HEIGHT = 1920;
 const FONT_DIR = path.join(__dirname, "..", "..", "assets", "fonts");
 
 const GOLD = "#9c7218";
@@ -173,6 +177,138 @@ async function renderShareCardPng(verse) {
   return Buffer.from(png);
 }
 
+/**
+ * The wallpaper has the square card's width but nearly twice its height,
+ * so the verse can sit larger: the square size scaled by 1.4. Even the
+ * longest catalog text (988 chars, 22px square) lands at 31px and fits
+ * with room to spare; the render tests pin that.
+ */
+function wallpaperVerseFontSize(length) {
+  return Math.round(verseFontSize(length) * 1.4);
+}
+
+function wallpaperElement(verse) {
+  const text = String(verse.text || "").replace(/\s+/g, " ").trim();
+  const reference = String(verse.reference || "").replace(/\s+/g, " ").trim();
+  const size = wallpaperVerseFontSize(text.length);
+  const h = React.createElement;
+  return h(
+    "div",
+    {
+      style: {
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        backgroundImage: "linear-gradient(180deg, #f7efdb 0%, #f2ead8 46%, #ecdfc2 100%)",
+        padding: "52px",
+      },
+    },
+    h(
+      "div",
+      {
+        style: {
+          display: "flex",
+          flexDirection: "column",
+          flexGrow: 1,
+          backgroundColor: "#fffdf7",
+          borderRadius: "36px",
+          border: "1px solid #e0d2ac",
+          padding: "72px 68px 56px",
+        },
+      },
+      h(
+        "div",
+        { style: { display: "flex", alignItems: "center" } },
+        h("img", { src: markDataUri(92), width: 92, height: 92 }),
+        h(
+          "div",
+          {
+            style: {
+              display: "flex",
+              marginLeft: "26px",
+              fontFamily: "Yellowtail",
+              fontSize: "96px",
+              lineHeight: 1.1,
+              color: INK,
+            },
+          },
+          "His Promise Daily"
+        )
+      ),
+      h("div", {
+        style: {
+          display: "flex",
+          width: "56px",
+          height: "2px",
+          backgroundColor: GOLD,
+          opacity: 0.55,
+          marginTop: "22px",
+          marginBottom: "28px",
+        },
+      }),
+      h(
+        "div",
+        {
+          style: {
+            display: "flex",
+            flexGrow: 1,
+            alignItems: text.length > 520 ? "flex-start" : "center",
+            fontFamily: "Newsreader",
+            fontStyle: "italic",
+            fontSize: size + "px",
+            lineHeight: 1.38,
+            color: INK,
+          },
+        },
+        text
+      ),
+      h(
+        "div",
+        {
+          style: {
+            display: "flex",
+            marginTop: "28px",
+            fontFamily: "Newsreader",
+            fontSize: "22px",
+            letterSpacing: "0.14em",
+            color: GOLD,
+            textTransform: "uppercase",
+          },
+        },
+        reference + "  ·  WEB"
+      ),
+      h(
+        "div",
+        {
+          style: {
+            display: "flex",
+            justifyContent: "center",
+            marginTop: "44px",
+            fontFamily: "Newsreader",
+            fontSize: "21px",
+            letterSpacing: "0.12em",
+            color: INK,
+            opacity: 0.55,
+          },
+        },
+        "hispromisedaily.com"
+      )
+    )
+  );
+}
+
+async function renderWallpaperPng(verse) {
+  const svg = await satori(wallpaperElement(verse), {
+    width: WALLPAPER_WIDTH,
+    height: WALLPAPER_HEIGHT,
+    fonts: loadFonts(),
+  });
+  const png = new Resvg(svg, {
+    fitTo: { mode: "width", value: WALLPAPER_WIDTH },
+  }).render().asPng();
+  return Buffer.from(png);
+}
+
 function renderIconPng(size, maskable) {
   const pad = maskable ? Math.round(size * 0.18) : Math.round(size * 0.08);
   const inner = size - pad * 2;
@@ -194,7 +330,11 @@ function renderIconPng(size, maskable) {
 module.exports = {
   WIDTH,
   HEIGHT,
+  WALLPAPER_WIDTH,
+  WALLPAPER_HEIGHT,
   renderShareCardPng,
+  renderWallpaperPng,
   renderIconPng,
   verseFontSize,
+  wallpaperVerseFontSize,
 };

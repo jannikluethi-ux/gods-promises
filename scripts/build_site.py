@@ -284,6 +284,11 @@ def share_image_path(entry, root=ROOT):
     return f"/api/og?id={entry['id']}&v={explain_version(root)}"
 
 
+def wallpaper_path(entry, root=ROOT):
+    """Phone-wallpaper PNG (1080x1920) for one verse, from the same endpoint."""
+    return f"/api/og?id={entry['id']}&format=wallpaper&v={explain_version(root)}"
+
+
 def absolute_url(path):
     if not path.startswith("/") or "#" in path or path.startswith("//"):
         raise ValueError(f"Invalid public path: {path}")
@@ -503,7 +508,7 @@ def verse_page(entry, books, root=ROOT):
       <article class="catalog-verse">
         <blockquote class="card-text">{html(entry['text'])}</blockquote>
         <p class="verse-ref">{html(reference)} <span class="verse-ref-version">· World English Bible (WEB)</span></p>
-        <p class="catalog-share"><button type="button" class="share-btn" data-share-id="{html(entry['id'])}" data-share-ref="{html(reference)}">Share</button></p>
+        <p class="catalog-share"><button type="button" class="share-btn" data-share-id="{html(entry['id'])}" data-share-ref="{html(reference)}">Share</button> <a class="wallpaper-link" href="{absolute_url(wallpaper_path(entry, root))}" download>Phone wallpaper</a></p>
         <section class="verse-explanation" aria-labelledby="explanation-heading"><h2 id="explanation-heading">Explanation</h2>
           <p class="card-explain-text">{html(entry['explanation'])}</p>
           <section class="fb" data-fb-verse="{html(entry['id'])}" data-fb-version="{html(explain_version(root))}" data-fb-source="verse_page" aria-label="Feedback on this explanation"></section></section>
