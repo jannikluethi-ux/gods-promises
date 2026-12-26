@@ -9,16 +9,16 @@
   --ink: #2b2115;
   --ink-muted: #5c4c38;
   --ink-faint: #7d6c55;
-  --accent: #9c7218; /* dawn gold */
-  --accent-strong: #7c5a0e;
-  --accent-wash: rgba(156, 114, 24, 0.09);
-  --accent-line: rgba(156, 114, 24, 0.38);
-  --dawn-glow: rgba(238, 194, 122, 0.5); /* decorative sunrise light only */
+  --accent: #a86400; /* deep amber */
+  --accent-strong: #8a5200;
+  --accent-wash: rgba(168, 100, 0, 0.09);
+  --accent-line: rgba(168, 100, 0, 0.38);
+  --dawn-glow: rgba(221, 148, 46, 0.5); /* decorative sunrise light only */
   --border: rgba(43, 33, 21, 0.1);
   --border-strong: rgba(43, 33, 21, 0.2);
   --hairline: rgba(43, 33, 21, 0.09);
-  --focus: #7c5a0e;
-  --focus-ring: rgba(156, 114, 24, 0.26);
+  --focus: #8a5200;
+  --focus-ring: rgba(168, 100, 0, 0.26);
   --chip-active-text: #fffdf7;
   --feeling-bg: rgba(163, 98, 92, 0.1);
   --feeling-ink: #8c4a42;
@@ -28,11 +28,12 @@
   --status-err-ink: #8a332c;
   --sky:
     radial-gradient(ellipse 70% 48% at 8% 0%, rgba(255, 251, 240, 0.9) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 42% at 96% 8%, rgba(238, 194, 122, 0.35) 0%, transparent 64%),
+    radial-gradient(ellipse 55% 42% at 96% 8%, rgba(221, 148, 46, 0.35) 0%, transparent 64%)
     linear-gradient(180deg, #f9f2e2 0%, #f2ead8 45%, #ecdfc6 100%);
   /* —— Dawn, made visible: the homepage's hero sky and dusk band ——
-     The hero gradient runs from the page cream at the top through peach
-     to deep gold at the horizon line, with the season's glow pooled low
+     The hero gradient runs from the page cream at the top through the
+     amber ramp to deep amber at the horizon line — the gold holds the
+     lower third rather than washing out — with the season's glow pooled low
      (the radial layer uses --dawn-glow, so Advent/Christmas/Lent/Easter
      shift it with the rest of the accent system). The signup band is a
      fixed deep-ink panel in both colour modes — like the share cards,
@@ -42,7 +43,7 @@
      reused by the full-bleed bands so their content keeps the column. */
   --hero-sky:
     radial-gradient(ellipse 62% 46% at 50% 112%, var(--dawn-glow) 0%, transparent 62%),
-    linear-gradient(180deg, #f2ead8 0%, #f7ecd2 52%, #f0dcab 84%, #ead09a 100%);
+    linear-gradient(180deg, #f7ecda 0%, #f2cd8e 40%, #dd942e 68%, #a86400 100%);
   --band-bg: linear-gradient(180deg, #2b1f10 0%, #20160a 100%);
   --band-ink: #f4ead3;
   --band-muted: #d9c9a6;
@@ -180,7 +181,7 @@ html[data-theme="dusk"] {
   --accent-strong: #eec964;
   --accent-wash: rgba(221, 169, 63, 0.13);
   --accent-line: rgba(221, 169, 63, 0.45);
-  --dawn-glow: rgba(238, 194, 122, 0.22);
+  --dawn-glow: rgba(221, 148, 46, 0.22);
   --border: rgba(244, 234, 211, 0.13);
   --border-strong: rgba(244, 234, 211, 0.26);
   --hairline: rgba(244, 234, 211, 0.11);
@@ -202,7 +203,7 @@ html[data-theme="dusk"] {
      band; its ink, muted and accent values are shared with dawn. */
   --hero-sky:
     radial-gradient(ellipse 62% 46% at 50% 112%, var(--dawn-glow) 0%, transparent 62%),
-    linear-gradient(180deg, #171009 0%, #1e1409 52%, #2c1c0d 84%, #38250f 100%);
+    linear-gradient(180deg, #171009 0%, #20150a 45%, #3a2408 78%, #54350a 100%);
   --band-bg: linear-gradient(180deg, #31220f 0%, #241a0d 100%);
   --shadow-card:
     0 1px 2px rgba(0, 0, 0, 0.4),
@@ -226,7 +227,7 @@ html[data-theme="dusk"] {
     --accent-strong: #eec964;
     --accent-wash: rgba(221, 169, 63, 0.13);
     --accent-line: rgba(221, 169, 63, 0.45);
-    --dawn-glow: rgba(238, 194, 122, 0.22);
+    --dawn-glow: rgba(221, 148, 46, 0.22);
     --border: rgba(244, 234, 211, 0.13);
     --border-strong: rgba(244, 234, 211, 0.26);
     --hairline: rgba(244, 234, 211, 0.11);
@@ -245,7 +246,7 @@ html[data-theme="dusk"] {
       linear-gradient(180deg, #20160c 0%, #171009 45%, #100a05 100%);
     --hero-sky:
       radial-gradient(ellipse 62% 46% at 50% 112%, var(--dawn-glow) 0%, transparent 62%),
-      linear-gradient(180deg, #171009 0%, #1e1409 52%, #2c1c0d 84%, #38250f 100%);
+      linear-gradient(180deg, #171009 0%, #20150a 45%, #3a2408 78%, #54350a 100%);
     --band-bg: linear-gradient(180deg, #31220f 0%, #241a0d 100%);
     --shadow-card:
       0 1px 2px rgba(0, 0, 0, 0.4),
@@ -1676,7 +1677,7 @@ html[data-theme="dusk"] .hero-mark {
   min-height: 22rem;
   background:
     radial-gradient(ellipse 95% 55% at 50% -12%, var(--dawn-glow), transparent 66%),
-    linear-gradient(180deg, #fffdf7 0%, #fbf3e0 58%, #f7efdb 100%);
+    linear-gradient(180deg, #fffdf7 0%, #faf0d8 58%, #f7ecda 100%);
   border-color: var(--accent-line);
   box-shadow:
     0 1px 2px rgba(96, 74, 32, 0.07),
@@ -1759,7 +1760,7 @@ html[data-theme="dusk"] .hero-mark {
   display: block;
   min-height: 3.2em;
   border-radius: 8px;
-  background: linear-gradient(90deg, rgba(156, 114, 24, 0.05), rgba(156, 114, 24, 0.1), rgba(156, 114, 24, 0.05));
+  background: linear-gradient(90deg, rgba(168, 100, 0, 0.05), rgba(168, 100, 0, 0.1), rgba(168, 100, 0, 0.05));
 }
 
 /* —— Explanation feedback (js/feedback.js): quiet, under the explanation —— */
@@ -2069,7 +2070,7 @@ html[data-theme="dusk"] .hero-mark {
   padding: 1.35rem 1.35rem 1.2rem;
   text-align: center;
   background: #f6ecd4;
-  border: 1px solid rgba(156, 114, 24, 0.3);
+  border: 1px solid rgba(168, 100, 0, 0.3);
   border-radius: var(--radius);
   box-shadow: var(--shadow-soft);
 }
@@ -2081,7 +2082,7 @@ html[data-theme="dusk"] .hero-mark {
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.15;
-  color: #7c5a0e;
+  color: #8a5200;
 }
 
 .search-fallback-lead p {
@@ -2092,7 +2093,7 @@ html[data-theme="dusk"] .hero-mark {
   font-weight: 400;
   font-size: 1.08rem;
   line-height: 1.45;
-  color: #7c5a0e;
+  color: #8a5200;
 }
 
 .search-fallback-list {
@@ -2101,7 +2102,7 @@ html[data-theme="dusk"] .hero-mark {
 }
 
 .search-corrected {
-  color: #7c5a0e;
+  color: #8a5200;
 }
 
 .discovery {
@@ -2115,7 +2116,7 @@ html[data-theme="dusk"] .hero-mark {
   padding: 1.25rem 1.3rem 1.15rem;
   text-align: center;
   background: #f6ecd4;
-  border: 1px solid rgba(156, 114, 24, 0.3);
+  border: 1px solid rgba(168, 100, 0, 0.3);
   border-radius: var(--radius);
   box-shadow: var(--shadow-soft);
 }
@@ -2128,7 +2129,7 @@ html[data-theme="dusk"] .hero-mark {
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.15;
-  color: #7c5a0e;
+  color: #8a5200;
 }
 
 .discovery-lead p,
@@ -2140,7 +2141,7 @@ html[data-theme="dusk"] .hero-mark {
   font-style: italic;
   font-size: 1.05rem;
   line-height: 1.45;
-  color: #7c5a0e;
+  color: #8a5200;
 }
 
 .discovery-group {
@@ -2150,7 +2151,7 @@ html[data-theme="dusk"] .hero-mark {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #7c5a0e;
+  color: #8a5200;
 }
 
 .discovery-item {
@@ -2165,8 +2166,8 @@ html[data-theme="dusk"] .hero-mark {
   display: inline-block;
   padding: 0.12rem 0.55rem;
   border-radius: var(--radius-pill);
-  background: rgba(156, 114, 24, 0.12);
-  color: #7c5a0e;
+  background: rgba(168, 100, 0, 0.12);
+  color: #8a5200;
   font-family: var(--font-sans);
   font-size: 0.68rem;
   font-weight: 600;
@@ -2180,7 +2181,7 @@ html[data-theme="dusk"] .hero-mark {
   font-style: italic;
   font-size: 0.98rem;
   line-height: 1.4;
-  color: #7c5a0e;
+  color: #8a5200;
 }
 
 .search-feedback-actions,
@@ -2195,9 +2196,9 @@ html[data-theme="dusk"] .hero-mark {
 .search-feedback button {
   font-family: var(--font-sans);
   font-size: 0.78rem;
-  color: #7c5a0e;
+  color: #8a5200;
   background: #fbfcfd;
-  border: 1px solid rgba(156, 114, 24, 0.3);
+  border: 1px solid rgba(168, 100, 0, 0.3);
   border-radius: var(--radius-pill);
   padding: 0.35rem 0.75rem;
   cursor: pointer;
@@ -2218,9 +2219,9 @@ html[data-theme="dusk"] .hero-mark {
 .search-suggest {
   font-family: var(--font-sans);
   font-size: 0.78rem;
-  color: #7c5a0e;
+  color: #8a5200;
   background: #fbfcfd;
-  border: 1px solid rgba(156, 114, 24, 0.3);
+  border: 1px solid rgba(168, 100, 0, 0.3);
   border-radius: var(--radius-pill);
   padding: 0.4rem 0.75rem;
   cursor: pointer;

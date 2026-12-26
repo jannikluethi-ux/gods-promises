@@ -344,7 +344,7 @@ const denyGate = () => () => ({ allowed: false, offline: false, message: UNAVAIL
     fs.readFileSync(path.join(dist, 'js', 'bible-versions.js')).equals(fs.readFileSync(path.join(ROOT, 'js', 'bible-versions.js'))),
     true, 'dist/js/bible-versions.js is stale; rebuild production'
   );
-  assert.match(fs.readFileSync(path.join(dist, 'sw.js'), 'utf8'), /hpd-shell-v18/);
+  assert.match(fs.readFileSync(path.join(dist, 'sw.js'), 'utf8'), /hpd-shell-v19/);
   assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /js\/bible-versions\.js\?v=shell-13/);
   assert.match(fs.readFileSync(path.join(ROOT, 'me.html'), 'utf8'), /js\/bible-versions\.js\?v=shell-13/);
 

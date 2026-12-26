@@ -19,7 +19,7 @@ const WALLPAPER_WIDTH = 1080;
 const WALLPAPER_HEIGHT = 1920;
 const FONT_DIR = path.join(__dirname, "..", "..", "assets", "fonts");
 
-const GOLD = "#9c7218";
+const GOLD = "#a86400";
 const INK = "#2b2115";
 
 /**
@@ -83,7 +83,7 @@ function cardElement(verse) {
         width: "100%",
         height: "100%",
         display: "flex",
-        backgroundImage: "linear-gradient(180deg, #f7efdb 0%, #f2ead8 46%, #ecdfc2 100%)",
+        backgroundImage: "linear-gradient(180deg, #f7ecda 0%, #f3e5c6 46%, #eed9a6 100%)",
         padding: "52px",
       },
     },
@@ -96,7 +96,7 @@ function cardElement(verse) {
           flexGrow: 1,
           backgroundColor: "#fffdf7",
           borderRadius: "36px",
-          border: "1px solid #e0d2ac",
+          border: "1px solid #dec288",
           padding: "56px 68px 48px",
         },
       },
@@ -199,7 +199,7 @@ function wallpaperElement(verse) {
         width: "100%",
         height: "100%",
         display: "flex",
-        backgroundImage: "linear-gradient(180deg, #f7efdb 0%, #f2ead8 46%, #ecdfc2 100%)",
+        backgroundImage: "linear-gradient(180deg, #f7ecda 0%, #f3e5c6 46%, #eed9a6 100%)",
         padding: "52px",
       },
     },
@@ -212,7 +212,7 @@ function wallpaperElement(verse) {
           flexGrow: 1,
           backgroundColor: "#fffdf7",
           borderRadius: "36px",
-          border: "1px solid #e0d2ac",
+          border: "1px solid #dec288",
           padding: "72px 68px 56px",
         },
       },
