@@ -2224,6 +2224,13 @@ a:hover {
   color: var(--ink-muted);
 }
 
+.social-icon {
+  fill: currentColor;
+  vertical-align: -3px;
+  margin-right: 5px;
+  flex: none;
+}
+
 .site-footer .footer-support {
   color: var(--ink-faint);
 }
