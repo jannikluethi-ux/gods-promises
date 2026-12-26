@@ -43,3 +43,5 @@ jobs:
       - run: node tests/lazy-boot.test.js
       - run: node tests/theme.test.js
       - run: node tests/journeys.test.js
+        - run: node tests/feeling-pages.test.js
+        
