@@ -100,13 +100,14 @@ class StaticSeoTests(unittest.TestCase):
                 self.assertEqual(doc.values["blockquote"], [entry["text"]])
                 self.assertEqual(doc.values["explanation"], [entry["explanation"]])
                 self.assertEqual(doc.values["h1"], [entry["reference"]])
-                # JSON-LD plus deferred share, feedback, and service-worker scripts.
-                # No analytics script on static verse pages.
+                # JSON-LD plus deferred share, feedback, subscribe-handler,
+                # and service-worker scripts. No analytics script on static
+                # verse pages.
                 self.assertTrue(doc.scripts)
                 external = [s for s in doc.scripts if "src" in s]
                 self.assertEqual([s["src"].split("?")[0] for s in external],
-                                 ["/js/share.js", "/js/feedback.js", "/js/pwa.js"])
-                self.assertTrue(all(re.fullmatch(r"/js/(share|feedback|pwa)\.js\?v=[0-9a-f]{12}", s["src"]) for s in external))
+                                 ["/js/share.js", "/js/feedback.js", "/js/subscribe.js", "/js/pwa.js"])
+                self.assertTrue(all(re.fullmatch(r"/js/(share|feedback|subscribe|pwa)\.js\?v=[0-9a-f]{12}", s["src"]) for s in external))
                 self.assertTrue(all("defer" in s for s in external))
                 self.assertTrue(all(s.get("type") == "application/ld+json" for s in doc.scripts if "src" not in s))
                 widgets = [a for a in doc.attributes if a.get("class") == "fb"]
@@ -142,6 +143,42 @@ class StaticSeoTests(unittest.TestCase):
         browse_html = (self.output / "browse/topics/hope.html").read_text()
         self.assertIn('<body class="page-browse">', browse_html)
         self.assertNotIn("verse-ref", browse_html)
+
+    def test_verse_pages_carry_signup_block(self):
+        # Every generated verse page carries the compact signup block with
+        # the exact homepage form contract (same ids the shared
+        # js/subscribe.js handler drives, honeypot included), placed after
+        # the verse article and before the prev/next pagination. Browse
+        # pages (topics, books, directory) never carry it, and the built
+        # homepage keeps exactly its own one form.
+        subscribe_src = f'/js/subscribe.js?v={site.asset_digest(site.ROOT, "js/subscribe.js")}'
+        for path in sorted((self.output / "verses").glob("*.html")):
+            text = path.read_text()
+            with self.subTest(page=path.name):
+                self.assertEqual(text.count('id="subscribe-form"'), 1)
+                for fragment in (
+                    '<section class="verse-signup" aria-labelledby="verse-signup-heading">',
+                    '<h2 id="verse-signup-heading">A promise like this, every morning</h2>',
+                    "One Bible promise in your inbox each day. Free, no noise, unsubscribe anytime.",
+                    '<label class="sr-only" for="subscribe-email">Email address</label>',
+                    'id="subscribe-email"',
+                    'id="subscribe-website"',
+                    'id="subscribe-submit"',
+                    '<p class="subscribe-status" id="subscribe-status" role="status" aria-live="polite"></p>',
+                    "Your address is used only for this email.",
+                    f'<script src="{subscribe_src}" defer></script>',
+                ):
+                    self.assertIn(fragment, text)
+                self.assertLess(text.index("</article>"), text.index('<section class="verse-signup"'))
+                self.assertLess(text.index('<section class="verse-signup"'),
+                                text.index('<nav class="catalog-pagination"'))
+        for path in sorted((self.output / "browse").rglob("*.html")):
+            text = path.read_text()
+            with self.subTest(page=str(path.relative_to(self.output))):
+                self.assertNotIn('id="subscribe-form"', text)
+                self.assertNotIn("/js/subscribe.js", text)
+        homepage = (self.output / "index.html").read_text()
+        self.assertEqual(homepage.count('id="subscribe-form"'), 1)
 
     def test_metadata_unique_and_complete(self):
         titles, descriptions, canonicals, headings = set(), set(), set(), set()

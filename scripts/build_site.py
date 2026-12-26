@@ -431,7 +431,8 @@ def page_shell(title, description, path, heading, content, root=ROOT, json_ld=No
     links.append('<link rel="manifest" href="/manifest.webmanifest" />')
     links.append('<meta name="theme-color" content="#f2ead8" />')
     links.append('<link rel="apple-touch-icon" href="/icons/icon-192.png" />')
-    # Deferred page scripts. Verse pages load share, feedback, and the service worker.
+    # Deferred page scripts. Verse pages load share, feedback, the shared
+    # subscribe handler, and the service worker.
     links.extend(f'<script src="/{name}?v={asset_digest(root, name)}" defer></script>' for name in scripts)
     return f'''<!DOCTYPE html>
 <html lang="en" class="theme-light">
@@ -461,6 +462,27 @@ def page_shell(title, description, path, heading, content, root=ROOT, json_ld=No
 '''
 
 
+# Compact morning-promise signup for verse pages. The markup mirrors the
+# homepage form exactly (same ids, classes, honeypot and status line), so
+# the shared js/subscribe.js handler drives it unmodified: it posts
+# {email, website} to /api/subscribe and speaks the double opt-in wording.
+VERSE_SIGNUP_BLOCK = '''<section class="verse-signup" aria-labelledby="verse-signup-heading">
+        <h2 id="verse-signup-heading">A promise like this, every morning</h2>
+        <p>One Bible promise in your inbox each day. Free, no noise, unsubscribe anytime.</p>
+        <form class="subscribe-row" id="subscribe-form" novalidate>
+          <label class="sr-only" for="subscribe-email">Email address</label>
+          <input id="subscribe-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" spellcheck="false" enterkeyhint="send" required />
+          <span class="subscribe-honeypot" aria-hidden="true">
+            <label>Leave this field empty<input id="subscribe-website" type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+          </span>
+          <button type="submit" class="search-submit" id="subscribe-submit">Subscribe</button>
+        </form>
+        <p class="subscribe-status" id="subscribe-status" role="status" aria-live="polite"></p>
+        <p class="subscribe-privacy">Your address is used only for this email. See <a href="/privacy.html">Privacy</a>.</p>
+      </section>
+      '''
+
+
 def verse_page(entry, books, root=ROOT):
     reference = entry["reference"]
     title = verse_title(entry)
@@ -487,14 +509,14 @@ def verse_page(entry, books, root=ROOT):
         <p class="catalog-note">The explanation is an original summary, not additional Bible text.</p>
         <nav class="verse-topics" aria-label="Related topics">{topics}</nav>
       </article>
-      <nav class="catalog-pagination" aria-label="More promises in this book">{' · '.join(adjacent)}</nav>
+      {VERSE_SIGNUP_BLOCK}<nav class="catalog-pagination" aria-label="More promises in this book">{' · '.join(adjacent)}</nav>
       <p class="verse-today"><a href="/">Read today's promise</a></p>'''
     path = verse_path(entry)
     image = absolute_url(share_image_path(entry, root))
     schema = verse_json_ld(entry, title, description, path, image=image)
     return page_shell(title, description, path, reference, content, root,
                       json_ld=schema, og_type="article",
-                      scripts=("js/share.js", "js/feedback.js", "js/pwa.js"),
+                      scripts=("js/share.js", "js/feedback.js", "js/subscribe.js", "js/pwa.js"),
                       image_path=share_image_path(entry, root),
                       image_width=SHARE_IMAGE_WIDTH, image_height=SHARE_IMAGE_HEIGHT,
                       body_class="page-browse page-verse")
