@@ -40,6 +40,68 @@
     <script src="js/theme.js?v=theme-1"></script>
     <link rel="stylesheet" href="styles.css?v=shell-12" />
     <link rel="stylesheet" href="js/journeys.css?v=journey-1" />
+    <!-- New Year banner styles, scoped to the banner below so the shared
+         stylesheet (and its cache version) stays untouched. The banner
+         markup sits under the site header; its inline script only reveals
+         it inside the campaign window, and print never shows it. -->
+    <style>
+      .ny-banner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.6rem 3rem 0.6rem 1rem;
+        background: linear-gradient(180deg, var(--paper-2), var(--accent-wash));
+        border-bottom: 1px solid var(--accent-line);
+        font-family: var(--font-sans);
+        text-align: center;
+      }
+      .ny-banner[hidden] {
+        display: none;
+      }
+      .ny-banner__text {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.45;
+        color: var(--ink-muted);
+      }
+      .ny-banner__cta {
+        display: inline-block;
+        margin-left: 0.6rem;
+        padding: 0.32rem 0.85rem;
+        border-radius: var(--radius-pill);
+        background: var(--accent);
+        color: var(--chip-active-text);
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .ny-banner__cta:hover {
+        background: var(--accent-strong);
+      }
+      .ny-banner__close {
+        position: absolute;
+        top: 50%;
+        right: 0.55rem;
+        transform: translateY(-50%);
+        padding: 0.35rem 0.5rem;
+        border: none;
+        background: none;
+        color: var(--ink-faint);
+        font-size: 1.3rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .ny-banner__close:hover {
+        color: var(--ink);
+      }
+      @media print {
+        .ny-banner {
+          display: none !important;
+        }
+      }
+    </style>
     <!-- The 1.6 MB catalog no longer blocks first paint: app.js boots
          from the small /api/daily payload (today's verse + the past 60
          days) and loads promises-data.js asynchronously in the
@@ -68,6 +130,77 @@
         </div>
       </div>
     </header>
+
+    <!-- New Year campaign banner. It renders hidden and the script below
+         reveals it only between the Zurich dates in its data attributes
+         (26 Dec 2026 to 8 Jan 2027), so it removes itself after the
+         campaign even if nobody touches the repo again. -->
+    <section
+      class="ny-banner"
+      id="ny-banner"
+      data-show-from="2026-12-26"
+      data-show-until="2027-01-08"
+      aria-label="New Year invitation"
+      hidden
+    >
+      <p class="ny-banner__text">
+        Start 2026 with a promise for every day — one Bible promise in your inbox each morning.
+        <a class="ny-banner__cta" id="ny-banner-cta" href="#subscribe-form">Get the daily promise</a>
+      </p>
+      <button type="button" class="ny-banner__close" id="ny-banner-close" aria-label="Dismiss the New Year banner">&times;</button>
+    </section>
+    <script>
+      /* New Year banner window: compare today's Europe/Zurich date with
+         the banner's data-show-from / data-show-until (both inclusive).
+         Outside the window - or once dismissed for this session - the
+         banner simply stays hidden. */
+      (function () {
+        var banner = document.getElementById("ny-banner");
+        if (!banner) return;
+        var dismissedKey = "hpd-ny-banner-dismissed";
+        try {
+          if (sessionStorage.getItem(dismissedKey)) return;
+        } catch (err) {
+          /* Storage unavailable: the banner may still show. */
+        }
+        var parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Europe/Zurich",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).formatToParts(new Date());
+        var byType = {};
+        parts.forEach(function (part) {
+          byType[part.type] = part.value;
+        });
+        var today = byType.year + "-" + byType.month + "-" + byType.day;
+        if (today < banner.getAttribute("data-show-from") || today > banner.getAttribute("data-show-until")) return;
+        banner.hidden = false;
+        var close = document.getElementById("ny-banner-close");
+        if (close) {
+          close.addEventListener("click", function () {
+            banner.hidden = true;
+            try {
+              sessionStorage.setItem(dismissedKey, "1");
+            } catch (err) {
+              /* Nothing to persist; the banner is hidden for this page. */
+            }
+          });
+        }
+        var cta = document.getElementById("ny-banner-cta");
+        if (cta) {
+          cta.addEventListener("click", function (event) {
+            var input = document.getElementById("subscribe-email");
+            if (!input) return; /* The plain anchor jump still applies. */
+            event.preventDefault();
+            input.scrollIntoView({ behavior: "smooth", block: "center" });
+            window.setTimeout(function () {
+              input.focus({ preventScroll: true });
+            }, 400);
+          });
+        }
+      })();
+    </script>
 
     <main class="wrap">
       <section class="search-panel" aria-label="Search and filters">
