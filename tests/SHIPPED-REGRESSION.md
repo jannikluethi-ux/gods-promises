@@ -1,5 +1,26 @@
 # Independent shipped-data and behavior regression
 
+## Baseline refresh — 2026-12-26 (app.js re-pin: "Dawn, made visible" homepage)
+
+Deliberate re-pin of one script hash for an owner-approved homepage redesign
+(design direction A, "Dawn, made visible", chosen 2026-12-26; the pre-redesign
+main is kept on branch `fallback/pre-dawn-visible-2026-12-26`). The only pinned
+file that changes is `app.js`, and only inside `renderJourneys` /
+`refreshJourneyProgressUi`: the journey chips become grouped journey cards
+(feelings under "When you feel…", themed sets under "Themed journeys", each card
+adding a step-count/first-reference meta line). Every behaviour hook is
+unchanged — `data-journey-open`, `data-theme`, `aria-expanded`,
+`aria-controls="journey-trail"`, the open/close/reset/step handlers, and the
+localStorage progress model in `js/journeys.js` (untouched) — and
+`tests/journeys.test.js` plus the behavior regression pass against the new
+bytes. The redesign's other files (`styles.css`, `js/journeys.css`,
+`index.html`, the static pages' stylesheet cache tokens, `sw.js`) are not
+pinned here. Catalog data, metadata and the baseline commit are unchanged:
+still `f15552465ecf4ab20f7d514a7c9a0dc4ee33886a:promises-data.js`, SHA-256
+`45f2a0f7a4ac6d476bc5fd70896be1c718fe2b91bc80d3940bcebc14c2b8158e`, 1,197
+entries. New `app.js` SHA-256:
+`a145e10eaabe9f43443b7a5464fcf4f77cfc4a22a28342423ca14eca04430a74`.
+
 ## Baseline refresh — 2026-12-25 (catalog 1,192 → 1,197)
 
 Deliberate baseline refresh for an owner-approved catalog change (the workflow this
