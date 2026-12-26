@@ -94,8 +94,8 @@ window.GODS_PROMISES_DATA = {
       "Nehemiah": 5,
       "Job": 18,
       "Psalms": 201,
-      "Proverbs": 48,
-      "Ecclesiastes": 4,
+      "Proverbs": 49,
+      "Ecclesiastes": 5,
       "Isaiah": 102,
       "Jeremiah": 41,
       "Lamentations": 4,
@@ -113,9 +113,9 @@ window.GODS_PROMISES_DATA = {
       "Haggai": 5,
       "Zechariah": 21,
       "Malachi": 7,
-      "Matthew": 51,
+      "Matthew": 52,
       "Mark": 19,
-      "Luke": 50,
+      "Luke": 51,
       "John": 70,
       "Acts": 12,
       "Romans": 37,
@@ -127,7 +127,7 @@ window.GODS_PROMISES_DATA = {
       "Colossians": 11,
       "1 Thessalonians": 7,
       "2 Thessalonians": 5,
-      "1 Timothy": 6,
+      "1 Timothy": 7,
       "2 Timothy": 8,
       "Titus": 3,
       "Philemon": 1,
@@ -141,7 +141,7 @@ window.GODS_PROMISES_DATA = {
       "Jude": 3,
       "Revelation": 34
     },
-    "total": 1192
+    "total": 1197
   },
   "promises": [
     {
@@ -21988,6 +21988,55 @@ window.GODS_PROMISES_DATA = {
       ]
     },
     {
+      "id": "pro-23-4-5",
+      "reference": "Proverbs 23:4–5",
+      "book": "Proverbs",
+      "chapter": 23,
+      "verseStart": 4,
+      "verseEnd": 5,
+      "promise": "God’s wisdom tells us not to wear ourselves out to get rich, but to show restraint: wealth can sprout wings like an eagle and fly away.",
+      "text": "Don’t weary yourself to be rich. In your wisdom, show restraint. Why do you set your eyes on that which is not? For it certainly sprouts wings like an eagle and flies in the sky.",
+      "context": "A proverb against chasing riches.",
+      "themes": [
+        "wisdom",
+        "peace"
+      ],
+      "searchTerms": [
+        "weary",
+        "rich",
+        "restraint",
+        "wings",
+        "eagle",
+        "jealousy",
+        "envy",
+        "envious",
+        "covet",
+        "comparison",
+        "insecure",
+        "jealous",
+        "anxiety",
+        "worried",
+        "worry",
+        "nervous",
+        "uneasy",
+        "stressed",
+        "overwhelmed",
+        "panic",
+        "anxious",
+        "hope",
+        "expectant",
+        "confident",
+        "looking forward",
+        "assurance",
+        "hopeful"
+      ],
+      "feelings": [
+        "jealous",
+        "anxious",
+        "hopeful"
+      ]
+    },
+    {
       "id": "pro-24-13-14",
       "reference": "Proverbs 24:13–14",
       "book": "Proverbs",
@@ -22308,6 +22357,55 @@ window.GODS_PROMISES_DATA = {
         "hopeful"
       ],
       "feelings": [
+        "anxious",
+        "hopeful"
+      ]
+    },
+    {
+      "id": "ecc-5-10",
+      "reference": "Ecclesiastes 5:10",
+      "book": "Ecclesiastes",
+      "chapter": 5,
+      "verseStart": 10,
+      "verseEnd": 10,
+      "promise": "The Teacher observes that whoever loves silver will never be satisfied with silver, and whoever loves abundance will not be satisfied with more. Wanting more does not settle the heart.",
+      "text": "He who loves silver shall not be satisfied with silver, nor he who loves abundance, with increase. This also is vanity.",
+      "context": "The Teacher on the love of money.",
+      "themes": [
+        "wisdom",
+        "satisfaction"
+      ],
+      "searchTerms": [
+        "silver",
+        "satisfied",
+        "abundance",
+        "increase",
+        "vanity",
+        "jealousy",
+        "envy",
+        "envious",
+        "covet",
+        "comparison",
+        "insecure",
+        "jealous",
+        "anxiety",
+        "worried",
+        "worry",
+        "nervous",
+        "uneasy",
+        "stressed",
+        "overwhelmed",
+        "panic",
+        "anxious",
+        "hope",
+        "expectant",
+        "confident",
+        "looking forward",
+        "assurance",
+        "hopeful"
+      ],
+      "feelings": [
+        "jealous",
         "anxious",
         "hopeful"
       ]
@@ -36781,6 +36879,57 @@ window.GODS_PROMISES_DATA = {
       ]
     },
     {
+      "id": "mat-6-19-21",
+      "reference": "Matthew 6:19–21",
+      "book": "Matthew",
+      "chapter": 6,
+      "verseStart": 19,
+      "verseEnd": 21,
+      "promise": "Jesus tells us not to store up treasures on earth, where moth and rust destroy and thieves break in and steal, but to store up treasures in heaven; for where our treasure is, there our heart will be also.",
+      "text": "“Don’t lay up treasures for yourselves on the earth, where moth and rust consume, and where thieves break through and steal; but lay up for yourselves treasures in heaven, where neither moth nor rust consume, and where thieves don’t break through and steal; for where your treasure is, there your heart will be also.",
+      "context": "Jesus teaches about treasure and the heart.",
+      "themes": [
+        "eternal-life",
+        "kingdom",
+        "wisdom"
+      ],
+      "searchTerms": [
+        "treasures",
+        "earth",
+        "heaven",
+        "moth",
+        "rust",
+        "heart",
+        "jealousy",
+        "envy",
+        "envious",
+        "covet",
+        "comparison",
+        "insecure",
+        "jealous",
+        "anxiety",
+        "worried",
+        "worry",
+        "nervous",
+        "uneasy",
+        "stressed",
+        "overwhelmed",
+        "panic",
+        "anxious",
+        "hope",
+        "expectant",
+        "confident",
+        "looking forward",
+        "assurance",
+        "hopeful"
+      ],
+      "feelings": [
+        "jealous",
+        "anxious",
+        "hopeful"
+      ]
+    },
+    {
       "id": "mat-6-25-26",
       "reference": "Matthew 6:25–26",
       "book": "Matthew",
@@ -41100,6 +41249,44 @@ window.GODS_PROMISES_DATA = {
       ],
       "feelings": [
         "afraid",
+        "hopeful"
+      ]
+    },
+    {
+      "id": "luk-12-15",
+      "reference": "Luke 12:15",
+      "book": "Luke",
+      "chapter": 12,
+      "verseStart": 15,
+      "verseEnd": 15,
+      "promise": "Jesus warns us to beware of covetousness, because a person’s life does not consist in the abundance of the things they possess.",
+      "text": "He said to them, “Beware! Keep yourselves from covetousness, for a man’s life doesn’t consist of the abundance of the things which he possesses.”",
+      "context": "Jesus answers a man asking about an inheritance.",
+      "themes": [
+        "wisdom",
+        "repentance"
+      ],
+      "searchTerms": [
+        "covetousness",
+        "abundance",
+        "possesses",
+        "life",
+        "jealousy",
+        "envy",
+        "envious",
+        "covet",
+        "comparison",
+        "insecure",
+        "jealous",
+        "hope",
+        "expectant",
+        "confident",
+        "looking forward",
+        "assurance",
+        "hopeful"
+      ],
+      "feelings": [
+        "jealous",
         "hopeful"
       ]
     },
@@ -53596,6 +53783,45 @@ window.GODS_PROMISES_DATA = {
         "anxious",
         "jealous",
         "peaceful",
+        "hopeful"
+      ]
+    },
+    {
+      "id": "1ti-6-9-10",
+      "reference": "1 Timothy 6:9–10",
+      "book": "1 Timothy",
+      "chapter": 6,
+      "verseStart": 9,
+      "verseEnd": 10,
+      "promise": "God warns that those who are determined to be rich fall into a trap and into many foolish and harmful desires. The love of money is a root of all kinds of evil, and some who chased riches have wandered away from the faith and pierced themselves with many sorrows.",
+      "text": "But those who are determined to be rich fall into a temptation, a snare, and many foolish and harmful lusts, such as drown men in ruin and destruction. For the love of money is a root of all kinds of evil. Some have been led astray from the faith in their greed, and have pierced themselves through with many sorrows.",
+      "context": "Paul’s warning about wanting to be rich.",
+      "themes": [
+        "wisdom",
+        "repentance"
+      ],
+      "searchTerms": [
+        "rich",
+        "love of money",
+        "greed",
+        "snare",
+        "sorrows",
+        "jealousy",
+        "envy",
+        "envious",
+        "covet",
+        "comparison",
+        "insecure",
+        "jealous",
+        "hope",
+        "expectant",
+        "confident",
+        "looking forward",
+        "assurance",
+        "hopeful"
+      ],
+      "feelings": [
+        "jealous",
         "hopeful"
       ]
     },

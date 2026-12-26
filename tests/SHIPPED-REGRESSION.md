@@ -1,5 +1,23 @@
 # Independent shipped-data and behavior regression
 
+## Baseline refresh — 2026-12-25 (catalog 1,192 → 1,197)
+
+Deliberate baseline refresh for an owner-approved catalog change (the workflow this
+file prescribes below). Owner decision 2026-12-25 promoted five discovery supplements
+into the catalog (1 Timothy 6:9–10, Luke 12:15, Proverbs 23:4–5, Ecclesiastes 5:10,
+Matthew 6:19–21) so the jealous feeling study ranks enough catalog promises, and
+added discovery links for already-catalogued passages so the sad, confused, happy,
+grateful and guilty studies do the same. Before refreshing, the new payload was
+verified against the old baseline `b051250a6e27e944bb00792a0e997ddfbae1e81c`: all
+1,192 pre-existing entries are byte-identical after JSON decoding and in their
+original relative order; the only differences are the 5 added entries and the
+coverageNotes totals (Proverbs 49, Ecclesiastes 5, Matthew 52, Luke 51,
+1 Timothy 7, total 1,197; books covered unchanged at 64). New baseline:
+`f15552465ecf4ab20f7d514a7c9a0dc4ee33886a:promises-data.js`,
+SHA-256 `45f2a0f7a4ac6d476bc5fd70896be1c718fe2b91bc80d3940bcebc14c2b8158e`,
+1,197 entries. The historical text below describes the original a0e3974 baseline
+and the SEO-branch result at that time.
+
 ## Baseline refresh — 2026-12-25 (catalog 1,188 → 1,192)
 
 Deliberate baseline refresh for an owner-approved catalog change (the workflow this

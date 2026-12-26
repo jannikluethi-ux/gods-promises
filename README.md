@@ -42,7 +42,7 @@ Try: `lonely`, `angry`, `anxious`, `guilty`, `weary`, or themes like `covenant`,
 
 ## Catalog size & methodology
 
-**Current count:** 1192 unique promise entries (WEB text).
+**Current count:** 1197 unique promise entries (WEB text).
 
 Different ministries count “promises” differently—some aim near ~3000 by including every blessing, inferred assurance, or command-with-benefit. **This catalog prioritizes clear divine promissory statements** (God speaking commitment, covenant, assurance) and closely related sworn assurances attributed as God’s word, plus NT declarations of God’s sure commitment in Christ. Quality and accurate citation over padding. **Verse `text` is never invented**—only WEB.
 

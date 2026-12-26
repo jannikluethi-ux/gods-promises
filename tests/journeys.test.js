@@ -74,12 +74,23 @@ for (const journey of journeys) {
 }
 
 /* One journey per feeling study that ranks enough passages, plus flagships.
-   Feelings whose studies rank fewer than MIN_STEPS (sad, guilty, happy,
-   grateful, confused) are left out rather than padded. */
+   A feeling whose study ranks fewer than MIN_STEPS rows is left out rather
+   than padded. (Before the 2026-12-25 catalog refinement this pinned sad,
+   guilty, happy, grateful and confused as journey-less; their studies now
+   rank enough real passages, so the rule is asserted from the engine
+   itself instead of a frozen list.) */
 const feelingJourneys = journeys.filter((j) => j.kind === 'feeling');
 assert.ok(feelingJourneys.length >= 11, 'most feelings become journeys, got ' + feelingJourneys.length);
-for (const thin of ['sad', 'guilty', 'happy', 'grateful', 'confused']) {
-  assert.equal(Journeys.journeyById(journeys, 'feeling-' + thin), null, 'thin feeling is not padded into a journey: ' + thin);
+for (const feeling of Object.keys(Studies.FEELINGS)) {
+  const study = Studies.forFilters(feeling, '');
+  const result = Discovery.studyResult(study, promises);
+  const ranked = result.direct.length + result.related.length;
+  const journey = Journeys.journeyById(journeys, 'feeling-' + feeling);
+  if (ranked < Journeys.MIN_STEPS) {
+    assert.equal(journey, null, 'thin feeling is not padded into a journey: ' + feeling);
+  } else {
+    assert.ok(journey, 'feeling with enough ranked passages has a journey: ' + feeling);
+  }
 }
 for (const theme of Journeys.FLAGSHIP_THEMES) {
   const journey = Journeys.journeyById(journeys, 'theme-' + theme);
