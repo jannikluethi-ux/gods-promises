@@ -30,6 +30,25 @@
     radial-gradient(ellipse 70% 48% at 8% 0%, rgba(255, 251, 240, 0.9) 0%, transparent 62%),
     radial-gradient(ellipse 55% 42% at 96% 8%, rgba(238, 194, 122, 0.35) 0%, transparent 64%),
     linear-gradient(180deg, #f9f2e2 0%, #f2ead8 45%, #ecdfc6 100%);
+  /* —— Dawn, made visible: the homepage's hero sky and dusk band ——
+     The hero gradient runs from the page cream at the top through peach
+     to deep gold at the horizon line, with the season's glow pooled low
+     (the radial layer uses --dawn-glow, so Advent/Christmas/Lent/Easter
+     shift it with the rest of the accent system). The signup band is a
+     fixed deep-ink panel in both colour modes — like the share cards,
+     it keeps its dawn-paper colours at dusk — and its accent is the
+     season's gold lightened with cream, which keeps at least 4.5:1
+     against the band in every season. --edge is the page's side inset,
+     reused by the full-bleed bands so their content keeps the column. */
+  --hero-sky:
+    radial-gradient(ellipse 62% 46% at 50% 112%, var(--dawn-glow) 0%, transparent 62%),
+    linear-gradient(180deg, #f2ead8 0%, #f7ecd2 52%, #f0dcab 84%, #ead09a 100%);
+  --band-bg: linear-gradient(180deg, #2b1f10 0%, #20160a 100%);
+  --band-ink: #f4ead3;
+  --band-muted: #d9c9a6;
+  --band-accent: color-mix(in srgb, var(--accent) 42%, #f7e3ae);
+  --band-err: #efa08e;
+  --edge: 1.25rem;
   --radius: 22px;
   --radius-sm: 14px;
   --radius-field: 14px;
@@ -46,7 +65,7 @@
   --font-verse: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --verse-size: clamp(1.4rem, 2.55vw, 1.56rem);
   --verse-size-reading: clamp(1.44rem, 2.65vw, 1.6rem);
-  --verse-size-daily: clamp(1.66rem, 3.6vw, 2.02rem);
+  --verse-size-daily: clamp(1.8rem, 3.9vw, 2.18rem);
   --verse-size-mobile: 1.28rem;
   --verse-line-height: 1.52;
   --verse-tracking: 0;
@@ -178,6 +197,13 @@ html[data-theme="dusk"] {
     radial-gradient(ellipse 70% 48% at 8% 0%, rgba(122, 84, 32, 0.35) 0%, transparent 62%),
     radial-gradient(ellipse 55% 42% at 96% 8%, rgba(150, 96, 30, 0.28) 0%, transparent 64%),
     linear-gradient(180deg, #20160c 0%, #171009 45%, #100a05 100%);
+  /* The hero at dusk: deep warm brown under a muted gold horizon glow.
+     The signup band lifts a step above the page so it still reads as a
+     band; its ink, muted and accent values are shared with dawn. */
+  --hero-sky:
+    radial-gradient(ellipse 62% 46% at 50% 112%, var(--dawn-glow) 0%, transparent 62%),
+    linear-gradient(180deg, #171009 0%, #1e1409 52%, #2c1c0d 84%, #38250f 100%);
+  --band-bg: linear-gradient(180deg, #31220f 0%, #241a0d 100%);
   --shadow-card:
     0 1px 2px rgba(0, 0, 0, 0.4),
     0 14px 36px -12px rgba(0, 0, 0, 0.55);
@@ -217,6 +243,10 @@ html[data-theme="dusk"] {
       radial-gradient(ellipse 70% 48% at 8% 0%, rgba(122, 84, 32, 0.35) 0%, transparent 62%),
       radial-gradient(ellipse 55% 42% at 96% 8%, rgba(150, 96, 30, 0.28) 0%, transparent 64%),
       linear-gradient(180deg, #20160c 0%, #171009 45%, #100a05 100%);
+    --hero-sky:
+      radial-gradient(ellipse 62% 46% at 50% 112%, var(--dawn-glow) 0%, transparent 62%),
+      linear-gradient(180deg, #171009 0%, #1e1409 52%, #2c1c0d 84%, #38250f 100%);
+    --band-bg: linear-gradient(180deg, #31220f 0%, #241a0d 100%);
     --shadow-card:
       0 1px 2px rgba(0, 0, 0, 0.4),
       0 14px 36px -12px rgba(0, 0, 0, 0.55);
@@ -609,6 +639,50 @@ a:hover {
   text-align: center;
 }
 
+/* —— Hero: the dawn sky, made visible ——
+   On the homepage the search panel breaks out of the centred column to
+   full width and carries the dawn gradient (--hero-sky); the side
+   padding keeps its content on the column's measure. A very large,
+   very faint dawn mark hangs behind the wordmark, and a crisp mark
+   stands above it. The gradient is static in every motion setting. */
+.page-home .search-panel {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 3.25rem max(var(--edge), calc((100vw - var(--max)) / 2)) 2.75rem;
+  background: var(--hero-sky);
+}
+
+.page-home .search-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url("icons/dawn-mark.svg") no-repeat center 0.25rem / min(30rem, 92vw);
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.page-home .search-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="dusk"] .page-home .search-panel::before {
+  opacity: 0.15;
+  filter: brightness(1.8);
+}
+
+.hero-mark {
+  display: block;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: 0 auto 0.9rem;
+}
+
+html[data-theme="dusk"] .hero-mark {
+  filter: brightness(1.65) saturate(1.05);
+}
+
 .hero-wordmark {
   margin: 0 0 1.6rem;
   font-family: var(--font-script);
@@ -617,6 +691,10 @@ a:hover {
   letter-spacing: 0;
   line-height: 1;
   color: var(--ink);
+}
+
+.page-home .hero-wordmark {
+  font-size: clamp(3.1rem, 9vw, 4.9rem);
 }
 
 .search-label {
@@ -1053,33 +1131,46 @@ a:hover {
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-/* —— Morning promise email signup (homepage, no account) —— */
+/* —— Morning promise email signup (homepage, no account) ——
+   The signup is the page's one deep band: full-bleed dusk ink with
+   cream text and gold accents (--band-*), in dawn and dusk alike. The
+   form pill stays dawn paper in both modes, so the field and its text
+   keep their familiar contrast on the dark ground. */
 
 .email-signup {
-  margin: 2.25rem auto 0;
-  max-width: 36rem;
-  padding: 2rem 1.75rem 1.6rem;
+  width: 100vw;
+  margin: 0 0 0 calc(50% - 50vw);
+  padding: 3.1rem max(var(--edge), calc((100vw - var(--max)) / 2)) 2.9rem;
   text-align: center;
-  background:
-    radial-gradient(ellipse 85% 60% at 50% -10%, var(--dawn-glow), transparent 65%),
-    var(--paper);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-soft);
+  background: var(--band-bg);
+  color: var(--band-ink);
+  border-top: 1px solid var(--accent-line);
+  border-bottom: 1px solid var(--accent-line);
+}
+
+.email-signup::before {
+  content: "";
+  display: block;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin: 0 auto 0.9rem;
+  background: url("icons/dawn-mark.svg") center / contain no-repeat;
+  filter: brightness(1.65) saturate(1.05);
 }
 
 .email-signup h2 {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: 1.45rem;
-  color: var(--ink);
+  font-size: 1.6rem;
+  color: var(--band-ink);
   margin: 0 0 0.5rem;
 }
 
 .email-signup p {
-  color: var(--ink-muted);
+  color: var(--band-muted);
   line-height: 1.55;
-  margin: 0 0 1rem;
+  margin: 0 auto 1rem;
+  max-width: 36rem;
 }
 
 .subscribe-row {
@@ -1091,6 +1182,14 @@ a:hover {
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-soft);
+}
+
+/* Inside the dusk band the pill is dawn paper in both colour modes. */
+.email-signup .subscribe-row {
+  max-width: 36rem;
+  margin-inline: auto;
+  background: #fffdf7;
+  border-color: rgba(43, 33, 21, 0.14);
 }
 
 .subscribe-row:focus-within {
@@ -1110,6 +1209,23 @@ a:hover {
   outline: none;
 }
 
+.email-signup #subscribe-email {
+  color: #2b2115;
+}
+
+.email-signup #subscribe-email::placeholder {
+  color: #7d6c55;
+}
+
+.email-signup .search-submit {
+  background: var(--band-accent);
+  color: #251a08;
+}
+
+.email-signup .search-submit:hover {
+  background: color-mix(in srgb, var(--accent) 55%, #f7e3ae);
+}
+
 .subscribe-honeypot {
   position: absolute;
   left: -9999px;
@@ -1124,8 +1240,16 @@ a:hover {
   font-size: 0.92rem;
 }
 
+.email-signup .subscribe-status {
+  color: var(--band-ink);
+}
+
 .subscribe-status-error {
   color: #9c2b2b;
+}
+
+.email-signup .subscribe-status-error {
+  color: var(--band-err);
 }
 
 .subscribe-privacy {
@@ -1133,14 +1257,22 @@ a:hover {
   color: var(--ink-faint);
 }
 
+.email-signup .subscribe-privacy {
+  color: var(--band-muted);
+}
+
+.email-signup .subscribe-privacy a {
+  color: var(--band-accent);
+}
+
 .email-signup .follow-along {
   font-size: 0.85rem;
-  color: var(--ink-faint);
-  margin: 0.5rem 0 0;
+  color: var(--band-muted);
+  margin: 0.5rem auto 0;
 }
 
 .email-signup .follow-along a {
-  color: var(--accent);
+  color: var(--band-accent);
 }
 
 /* —— Results meta —— */
@@ -1544,11 +1676,30 @@ a:hover {
   min-height: 22rem;
   background:
     radial-gradient(ellipse 95% 55% at 50% -12%, var(--dawn-glow), transparent 66%),
-    linear-gradient(180deg, #fffdf6 0%, #fdf4df 100%);
+    linear-gradient(180deg, #fffdf7 0%, #fbf3e0 58%, #f7efdb 100%);
   border-color: var(--accent-line);
   box-shadow:
     0 1px 2px rgba(96, 74, 32, 0.07),
     0 22px 48px -14px rgba(96, 74, 32, 0.28);
+}
+
+/* The share cards' brand row, carried onto the daily card: the dawn
+   mark and the script wordmark over a short gold rule — the same header
+   the wallpapers and social cards wear. It is a ::before so the deck's
+   rendered card markup, and every hook inside it, stays untouched. */
+.reading-stage--daily .card--reading::before {
+  content: "His Promise Daily";
+  order: 0;
+  margin: 0 0 1.35rem;
+  padding: 0.15rem 0 1.05rem 3.1rem;
+  font-family: var(--font-script);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--ink);
+  background:
+    linear-gradient(var(--accent-line), var(--accent-line)) left bottom / 3.5rem 2px no-repeat,
+    url("icons/dawn-mark.svg") left top / 2.3rem 2.3rem no-repeat;
 }
 
 .reading-stage--daily .card--reading .card-text {
@@ -1563,6 +1714,13 @@ a:hover {
   .reading-stage--daily .card--reading {
     padding: 2rem 1.4rem 1.7rem;
     min-height: 0;
+  }
+
+  .reading-stage--daily .card--reading::before {
+    margin-bottom: 1.1rem;
+    padding: 0.1rem 0 0.85rem 2.65rem;
+    font-size: 1.28rem;
+    background-size: 3.5rem 2px, 1.95rem 1.95rem;
   }
 
   .reading-stage--daily .card--reading .card-text {
@@ -2628,6 +2786,10 @@ a:hover {
 /* —— Mobile —— */
 
 @media (max-width: 560px) {
+  :root {
+    --edge: 0.75rem;
+  }
+
   .site-header {
     padding-top: 2.25rem;
   }
@@ -2645,7 +2807,13 @@ a:hover {
   }
 
   .page-home .search-panel {
-    padding: 2rem 0 1rem;
+    padding-top: 2.25rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .hero-mark {
+    width: 3.6rem;
+    height: 3.6rem;
   }
 
   .hero-wordmark {
@@ -2961,6 +3129,12 @@ a:hover {
   }
 
   .card-explain::before {
+    display: none;
+  }
+
+  /* Print keeps the plain reading sheet it has always had; the daily
+     card's brand row is a screen treatment. */
+  .reading-stage--daily .card--reading::before {
     display: none;
   }
 

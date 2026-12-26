@@ -836,6 +836,17 @@
     Versions.hydrateCards(el.journeyTrail, journey.steps.map((step) => Journeys.stepPromise(step)));
   }
 
+  function journeyCardHtml(journey, progress) {
+    const summary = Journeys.progressSummary(journey, progress);
+    const first = journey.steps[0];
+    const meta = `${journey.steps.length} promises · starts ${first ? first.reference : ""}`;
+    const progressHtml = summary.walked
+      ? `<span class="journey-card-progress">${escapeHtml(summary.label)}</span>`
+      : "";
+    const expanded = journey.id === openJourneyId ? "true" : "false";
+    return `<button type="button" class="journey-card" data-journey-open="${escapeHtml(journey.id)}" data-theme="${escapeHtml(journey.topic)}" aria-expanded="${expanded}" aria-controls="journey-trail"><span class="journey-card-title">${escapeHtml(journey.title)}</span><span class="journey-card-meta">${escapeHtml(meta)}</span>${progressHtml}</button>`;
+  }
+
   function renderJourneys() {
     if (!el.journeys || !el.journeysList || !Journeys) return;
     const list = journeyList();
@@ -844,15 +855,18 @@
       return;
     }
     const progress = journeyProgressState();
-    el.journeysList.innerHTML = list
-      .map((journey) => {
-        const summary = Journeys.progressSummary(journey, progress);
-        const progressHtml = summary.walked
-          ? ` <span class="journey-chip-progress">${escapeHtml(summary.label)}</span>`
-          : "";
-        const expanded = journey.id === openJourneyId ? "true" : "false";
-        return `<button type="button" class="journey-chip" data-journey-open="${escapeHtml(journey.id)}" data-theme="${escapeHtml(journey.topic)}" aria-expanded="${expanded}" aria-controls="journey-trail">${escapeHtml(journey.title)}${progressHtml}</button>`;
-      })
+    const groups = [
+      { title: "When you feel…", journeys: list.filter((journey) => journey.kind === "feeling") },
+      { title: "Themed journeys", journeys: list.filter((journey) => journey.kind !== "feeling") },
+    ];
+    el.journeysList.innerHTML = groups
+      .filter((group) => group.journeys.length)
+      .map(
+        (group) =>
+          `<h3 class="journeys-group-title">${escapeHtml(group.title)}</h3><div class="journeys-grid">${group.journeys
+            .map((journey) => journeyCardHtml(journey, progress))
+            .join("")}</div>`
+      )
       .join("");
     el.journeys.hidden = false;
     if (openJourneyId) renderJourneyTrail();
@@ -911,12 +925,12 @@
       if (progressEl) progressEl.textContent = summary.label;
     }
     if (el.journeysList) {
-      const chip = el.journeysList.querySelector(`[data-journey-open="${journey.id}"]`);
-      if (chip) {
-        const label = chip.querySelector(".journey-chip-progress");
+      const card = el.journeysList.querySelector(`[data-journey-open="${journey.id}"]`);
+      if (card) {
+        const label = card.querySelector(".journey-card-progress");
         if (summary.walked) {
           if (label) label.textContent = summary.label;
-          else chip.insertAdjacentHTML("beforeend", ` <span class="journey-chip-progress">${escapeHtml(summary.label)}</span>`);
+          else card.insertAdjacentHTML("beforeend", `<span class="journey-card-progress">${escapeHtml(summary.label)}</span>`);
         } else if (label) {
           label.remove();
         }

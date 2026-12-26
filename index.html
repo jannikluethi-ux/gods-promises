@@ -38,8 +38,8 @@
       })();
     </script>
     <script src="js/theme.js?v=theme-1"></script>
-    <link rel="stylesheet" href="styles.css?v=shell-14" />
-    <link rel="stylesheet" href="js/journeys.css?v=journey-1" />
+    <link rel="stylesheet" href="styles.css?v=shell-15" />
+    <link rel="stylesheet" href="js/journeys.css?v=journey-2" />
     <!-- New Year banner styles, scoped to the banner below so the shared
          stylesheet (and its cache version) stays untouched. The banner
          markup sits under the site header; its inline script only reveals
@@ -204,6 +204,7 @@
 
     <main class="wrap">
       <section class="search-panel" aria-label="Search and filters">
+        <img class="hero-mark" src="/icons/dawn-mark.svg" alt="" width="72" height="72" />
         <h1 class="hero-wordmark">His Promise Daily<span class="sr-only"> — Bible promises for every day</span></h1>
         <label class="search-label sr-only" for="search">Search promises</label>
         <form class="search-row search-bar" id="search-form" role="search">
@@ -313,6 +314,13 @@
 
       <section id="results" aria-label="Search results"></section>
 
+      <section id="journeys" class="journeys" aria-labelledby="journeys-heading" hidden>
+        <h2 id="journeys-heading">Promise journeys</h2>
+        <p class="journeys-intro">Short trails of promises for how you feel, or around a theme. Walk one in order, mark each step as you go, and pick it up where you left off — your progress stays on this device.</p>
+        <div class="journeys-list" id="journeys-list" role="group" aria-label="Choose a journey"></div>
+        <div id="journey-trail"></div>
+      </section>
+
       <section class="email-signup" aria-labelledby="email-signup-heading">
         <h2 id="email-signup-heading">Get one promise in your inbox each morning</h2>
         <p>No account needed. We email you a short confirmation link first — nothing is sent until you click it — and every morning message carries an unsubscribe link.</p>
@@ -340,12 +348,6 @@
 
       <div id="smart-guide" class="smart-guide" hidden aria-live="polite"></div>
 
-      <section id="journeys" class="journeys" aria-labelledby="journeys-heading" hidden>
-        <h2 id="journeys-heading">Promise journeys</h2>
-        <p class="journeys-intro">Short trails of promises for how you feel, or around a theme. Walk one in order, mark each step as you go, and pick it up where you left off — your progress stays on this device.</p>
-        <div class="journeys-list" id="journeys-list" role="group" aria-label="Choose a journey"></div>
-        <div id="journey-trail"></div>
-      </section>
 
     </main>
 
@@ -378,7 +380,7 @@
     <script src="js/discovery.js?v=discover-3"></script>
     <script src="js/filter-studies.js?v=discover-3"></script>
     <script src="js/journeys.js?v=journey-1"></script>
-    <script src="app.js?v=shell-12"></script>
+    <script src="app.js?v=shell-13"></script>
     <script src="js/subscribe.js?v=auth-1"></script>
   </body>
 </html>

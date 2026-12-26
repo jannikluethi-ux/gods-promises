@@ -10,8 +10,17 @@
  * repeated here (not redefined) so the trail and the tags always agree.
  */
 
+/* The journeys sit on a soft parchment band that breaks out of the
+   centred column to full width; the side padding keeps the content on
+   the column's measure (the same formula as the hero and signup bands
+   in styles.css). */
 .journeys {
-  margin-top: 2.5rem;
+  width: 100vw;
+  margin: 3rem 0 0 calc(50% - 50vw);
+  padding: 2.75rem max(var(--edge, 1.25rem), calc((100vw - var(--max, 760px)) / 2)) 3rem;
+  background: var(--paper-2, #faf4e6);
+  border-top: 1px solid var(--hairline, rgba(43, 33, 21, 0.09));
+  border-bottom: 1px solid var(--hairline, rgba(43, 33, 21, 0.09));
 }
 
 .journeys-intro {
@@ -20,50 +29,101 @@
 }
 
 .journeys-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1rem 0 1.5rem;
+  margin: 0.5rem 0 0;
 }
 
-.journey-chip {
+.journeys-group-title {
+  margin: 1.75rem 0 0.85rem;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.22rem;
+  font-weight: 400;
+  color: var(--ink, #2b2115);
+}
+
+.journeys-group-title:first-child {
+  margin-top: 1rem;
+}
+
+.journeys-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+@media (max-width: 860px) {
+  .journeys-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .journeys {
+    padding-top: 2.25rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .journeys-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.journey-card {
   --journey-topic: #bd8f3e;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem 0.95rem;
   border: 1px solid var(--border, #ddd2ba);
-  border-radius: 999px;
+  border-radius: var(--radius-sm, 14px);
   background: var(--paper, #fffdf7);
+  box-shadow: var(--shadow-soft, 0 1px 2px rgba(96, 74, 32, 0.06));
   color: inherit;
   font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.journey-chip::before {
+.journey-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.12rem;
+  line-height: 1.3;
+}
+
+.journey-card-title::before {
   content: "";
-  width: 0.65rem;
-  height: 0.65rem;
+  width: 0.85rem;
+  height: 0.85rem;
   border-radius: 50%;
   background: var(--journey-topic);
   flex: none;
 }
 
-.journey-chip:hover {
+.journey-card-meta {
+  color: var(--ink-muted, #5c4c38);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.journey-card:hover {
   border-color: var(--journey-topic);
 }
 
-.journey-chip[aria-expanded="true"] {
+.journey-card[aria-expanded="true"] {
   border-color: var(--journey-topic);
   box-shadow: inset 0 0 0 1px var(--journey-topic);
 }
 
-.journey-chip-progress {
+.journey-card-progress {
   color: var(--ink-muted, #5c4c38);
-  font-size: 0.85em;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
-.journey-chip:focus-visible,
+.journey-card:focus-visible,
 .journey-node:focus-visible,
 .journey-back:focus-visible,
 .journey-reset:focus-visible {
@@ -178,51 +238,51 @@
   font-weight: 600;
 }
 
-.journey-chip[data-theme="blessing"], .journey-trail[data-theme="blessing"] { --journey-topic: #b3873a; }
-.journey-chip[data-theme="calling"], .journey-trail[data-theme="calling"] { --journey-topic: #a07a4a; }
-.journey-chip[data-theme="comfort"], .journey-trail[data-theme="comfort"] { --journey-topic: #b08a6a; }
-.journey-chip[data-theme="compassion"], .journey-trail[data-theme="compassion"] { --journey-topic: #ba7a68; }
-.journey-chip[data-theme="courage"], .journey-trail[data-theme="courage"] { --journey-topic: #b06a4e; }
-.journey-chip[data-theme="covenant"], .journey-trail[data-theme="covenant"] { --journey-topic: #a5714f; }
-.journey-chip[data-theme="deliverance"], .journey-trail[data-theme="deliverance"] { --journey-topic: #5f8f83; }
-.journey-chip[data-theme="endurance"], .journey-trail[data-theme="endurance"] { --journey-topic: #a87a52; }
-.journey-chip[data-theme="eternal-life"], .journey-trail[data-theme="eternal-life"] { --journey-topic: #7c9a90; }
-.journey-chip[data-theme="faithfulness"], .journey-trail[data-theme="faithfulness"] { --journey-topic: #97819b; }
-.journey-chip[data-theme="fear"], .journey-trail[data-theme="fear"] { --journey-topic: #7d7f96; }
-.journey-chip[data-theme="forgiveness"], .journey-trail[data-theme="forgiveness"] { --journey-topic: #a9715f; }
-.journey-chip[data-theme="future"], .journey-trail[data-theme="future"] { --journey-topic: #8b93a4; }
-.journey-chip[data-theme="guidance"], .journey-trail[data-theme="guidance"] { --journey-topic: #7d8ba0; }
-.journey-chip[data-theme="healing"], .journey-trail[data-theme="healing"] { --journey-topic: #6f978b; }
-.journey-chip[data-theme="holiness"], .journey-trail[data-theme="holiness"] { --journey-topic: #8d7a96; }
-.journey-chip[data-theme="hope"], .journey-trail[data-theme="hope"] { --journey-topic: #7f9266; }
-.journey-chip[data-theme="humility"], .journey-trail[data-theme="humility"] { --journey-topic: #a08b74; }
-.journey-chip[data-theme="identity"], .journey-trail[data-theme="identity"] { --journey-topic: #978a70; }
-.journey-chip[data-theme="joy"], .journey-trail[data-theme="joy"] { --journey-topic: #c09a3f; }
-.journey-chip[data-theme="justice"], .journey-trail[data-theme="justice"] { --journey-topic: #96754a; }
-.journey-chip[data-theme="kingdom"], .journey-trail[data-theme="kingdom"] { --journey-topic: #87779b; }
-.journey-chip[data-theme="land"], .journey-trail[data-theme="land"] { --journey-topic: #a97e57; }
-.journey-chip[data-theme="love"], .journey-trail[data-theme="love"] { --journey-topic: #b06a5e; }
-.journey-chip[data-theme="mercy"], .journey-trail[data-theme="mercy"] { --journey-topic: #b57a5e; }
-.journey-chip[data-theme="nations"], .journey-trail[data-theme="nations"] { --journey-topic: #a5835f; }
-.journey-chip[data-theme="new-beginning"], .journey-trail[data-theme="new-beginning"] { --journey-topic: #86a06a; }
-.journey-chip[data-theme="offspring"], .journey-trail[data-theme="offspring"] { --journey-topic: #b08a63; }
-.journey-chip[data-theme="patience"], .journey-trail[data-theme="patience"] { --journey-topic: #b08d63; }
-.journey-chip[data-theme="peace"], .journey-trail[data-theme="peace"] { --journey-topic: #8a9164; }
-.journey-chip[data-theme="prayer"], .journey-trail[data-theme="prayer"] { --journey-topic: #8f86a3; }
-.journey-chip[data-theme="presence"], .journey-trail[data-theme="presence"] { --journey-topic: #8494a8; }
-.journey-chip[data-theme="promise"], .journey-trail[data-theme="promise"] { --journey-topic: #bd8f3e; }
-.journey-chip[data-theme="protection"], .journey-trail[data-theme="protection"] { --journey-topic: #7e9077; }
-.journey-chip[data-theme="providence"], .journey-trail[data-theme="providence"] { --journey-topic: #8f9a7a; }
-.journey-chip[data-theme="provision"], .journey-trail[data-theme="provision"] { --journey-topic: #a58f56; }
-.journey-chip[data-theme="reminder"], .journey-trail[data-theme="reminder"] { --journey-topic: #ab8a68; }
-.journey-chip[data-theme="repentance"], .journey-trail[data-theme="repentance"] { --journey-topic: #96786a; }
-.journey-chip[data-theme="rest"], .journey-trail[data-theme="rest"] { --journey-topic: #93976e; }
-.journey-chip[data-theme="restoration"], .journey-trail[data-theme="restoration"] { --journey-topic: #77a08d; }
-.journey-chip[data-theme="resurrection"], .journey-trail[data-theme="resurrection"] { --journey-topic: #7fa08b; }
-.journey-chip[data-theme="reward"], .journey-trail[data-theme="reward"] { --journey-topic: #c09a48; }
-.journey-chip[data-theme="salvation"], .journey-trail[data-theme="salvation"] { --journey-topic: #6b9c8f; }
-.journey-chip[data-theme="spirit"], .journey-trail[data-theme="spirit"] { --journey-topic: #9a86a4; }
-.journey-chip[data-theme="strength"], .journey-trail[data-theme="strength"] { --journey-topic: #ac7250; }
-.journey-chip[data-theme="truth"], .journey-trail[data-theme="truth"] { --journey-topic: #75879c; }
-.journey-chip[data-theme="victory"], .journey-trail[data-theme="victory"] { --journey-topic: #b3793f; }
-.journey-chip[data-theme="wisdom"], .journey-trail[data-theme="wisdom"] { --journey-topic: #6f8199; }
+.journey-card[data-theme="blessing"], .journey-trail[data-theme="blessing"] { --journey-topic: #b3873a; }
+.journey-card[data-theme="calling"], .journey-trail[data-theme="calling"] { --journey-topic: #a07a4a; }
+.journey-card[data-theme="comfort"], .journey-trail[data-theme="comfort"] { --journey-topic: #b08a6a; }
+.journey-card[data-theme="compassion"], .journey-trail[data-theme="compassion"] { --journey-topic: #ba7a68; }
+.journey-card[data-theme="courage"], .journey-trail[data-theme="courage"] { --journey-topic: #b06a4e; }
+.journey-card[data-theme="covenant"], .journey-trail[data-theme="covenant"] { --journey-topic: #a5714f; }
+.journey-card[data-theme="deliverance"], .journey-trail[data-theme="deliverance"] { --journey-topic: #5f8f83; }
+.journey-card[data-theme="endurance"], .journey-trail[data-theme="endurance"] { --journey-topic: #a87a52; }
+.journey-card[data-theme="eternal-life"], .journey-trail[data-theme="eternal-life"] { --journey-topic: #7c9a90; }
+.journey-card[data-theme="faithfulness"], .journey-trail[data-theme="faithfulness"] { --journey-topic: #97819b; }
+.journey-card[data-theme="fear"], .journey-trail[data-theme="fear"] { --journey-topic: #7d7f96; }
+.journey-card[data-theme="forgiveness"], .journey-trail[data-theme="forgiveness"] { --journey-topic: #a9715f; }
+.journey-card[data-theme="future"], .journey-trail[data-theme="future"] { --journey-topic: #8b93a4; }
+.journey-card[data-theme="guidance"], .journey-trail[data-theme="guidance"] { --journey-topic: #7d8ba0; }
+.journey-card[data-theme="healing"], .journey-trail[data-theme="healing"] { --journey-topic: #6f978b; }
+.journey-card[data-theme="holiness"], .journey-trail[data-theme="holiness"] { --journey-topic: #8d7a96; }
+.journey-card[data-theme="hope"], .journey-trail[data-theme="hope"] { --journey-topic: #7f9266; }
+.journey-card[data-theme="humility"], .journey-trail[data-theme="humility"] { --journey-topic: #a08b74; }
+.journey-card[data-theme="identity"], .journey-trail[data-theme="identity"] { --journey-topic: #978a70; }
+.journey-card[data-theme="joy"], .journey-trail[data-theme="joy"] { --journey-topic: #c09a3f; }
+.journey-card[data-theme="justice"], .journey-trail[data-theme="justice"] { --journey-topic: #96754a; }
+.journey-card[data-theme="kingdom"], .journey-trail[data-theme="kingdom"] { --journey-topic: #87779b; }
+.journey-card[data-theme="land"], .journey-trail[data-theme="land"] { --journey-topic: #a97e57; }
+.journey-card[data-theme="love"], .journey-trail[data-theme="love"] { --journey-topic: #b06a5e; }
+.journey-card[data-theme="mercy"], .journey-trail[data-theme="mercy"] { --journey-topic: #b57a5e; }
+.journey-card[data-theme="nations"], .journey-trail[data-theme="nations"] { --journey-topic: #a5835f; }
+.journey-card[data-theme="new-beginning"], .journey-trail[data-theme="new-beginning"] { --journey-topic: #86a06a; }
+.journey-card[data-theme="offspring"], .journey-trail[data-theme="offspring"] { --journey-topic: #b08a63; }
+.journey-card[data-theme="patience"], .journey-trail[data-theme="patience"] { --journey-topic: #b08d63; }
+.journey-card[data-theme="peace"], .journey-trail[data-theme="peace"] { --journey-topic: #8a9164; }
+.journey-card[data-theme="prayer"], .journey-trail[data-theme="prayer"] { --journey-topic: #8f86a3; }
+.journey-card[data-theme="presence"], .journey-trail[data-theme="presence"] { --journey-topic: #8494a8; }
+.journey-card[data-theme="promise"], .journey-trail[data-theme="promise"] { --journey-topic: #bd8f3e; }
+.journey-card[data-theme="protection"], .journey-trail[data-theme="protection"] { --journey-topic: #7e9077; }
+.journey-card[data-theme="providence"], .journey-trail[data-theme="providence"] { --journey-topic: #8f9a7a; }
+.journey-card[data-theme="provision"], .journey-trail[data-theme="provision"] { --journey-topic: #a58f56; }
+.journey-card[data-theme="reminder"], .journey-trail[data-theme="reminder"] { --journey-topic: #ab8a68; }
+.journey-card[data-theme="repentance"], .journey-trail[data-theme="repentance"] { --journey-topic: #96786a; }
+.journey-card[data-theme="rest"], .journey-trail[data-theme="rest"] { --journey-topic: #93976e; }
+.journey-card[data-theme="restoration"], .journey-trail[data-theme="restoration"] { --journey-topic: #77a08d; }
+.journey-card[data-theme="resurrection"], .journey-trail[data-theme="resurrection"] { --journey-topic: #7fa08b; }
+.journey-card[data-theme="reward"], .journey-trail[data-theme="reward"] { --journey-topic: #c09a48; }
+.journey-card[data-theme="salvation"], .journey-trail[data-theme="salvation"] { --journey-topic: #6b9c8f; }
+.journey-card[data-theme="spirit"], .journey-trail[data-theme="spirit"] { --journey-topic: #9a86a4; }
+.journey-card[data-theme="strength"], .journey-trail[data-theme="strength"] { --journey-topic: #ac7250; }
+.journey-card[data-theme="truth"], .journey-trail[data-theme="truth"] { --journey-topic: #75879c; }
+.journey-card[data-theme="victory"], .journey-trail[data-theme="victory"] { --journey-topic: #b3793f; }
+.journey-card[data-theme="wisdom"], .journey-trail[data-theme="wisdom"] { --journey-topic: #6f8199; }
