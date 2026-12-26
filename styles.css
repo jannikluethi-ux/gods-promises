@@ -39,7 +39,7 @@
      voice. No webfont is downloaded for it, so the PWA shell works offline. */
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   /* Wordmark and page headings share the serif voice. */
-  --font-script: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-script: "Yellowtail", "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   /* Serif face for scripture verse text only: the same system stack.
      To retune the verse voice, change the family here, then the --verse-*
      values below. */
