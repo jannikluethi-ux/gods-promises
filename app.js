@@ -869,7 +869,10 @@
       )
       .join("");
     el.journeys.hidden = false;
-    if (openJourneyId) renderJourneyTrail();
+    // The trail mirrors openJourneyId: it renders when a journey is open
+    // and clears when none is (renderJourneyTrail empties the container
+    // when the id resolves to no journey).
+    renderJourneyTrail();
   }
 
   function journeyStepHtml(journey, step, index, progress) {
@@ -938,6 +941,52 @@
     }
   }
 
+  /**
+   * Bring the open trail's head — its title and step 1 — into view when a
+   * journey OPENS, whether from a card click or a ?journey= deep link.
+   * The trail renders below the whole card grid, so without this the tap
+   * appears to do nothing. Closing never scrolls. Mirrors
+   * revealScripture: smooth unless the reader prefers reduced motion,
+   * and two frames so the layout includes the trail just rendered
+   * (#journey-trail carries the reading card's scroll-margin, so the
+   * head lands just below the sticky bar).
+   */
+  function scrollToJourneyStart() {
+    if (!el.journeyTrail) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior = reduce ? "auto" : "smooth";
+    const run = () => {
+      if (!el.journeyTrail || !el.journeyTrail.isConnected) return;
+      el.journeyTrail.scrollIntoView({ behavior: behavior, block: "start" });
+    };
+    requestAnimationFrame(() => requestAnimationFrame(run));
+  }
+
+  /**
+   * Feeling pages link here as /?journey=<id>#journeys, so following one
+   * lands on that journey already open at its first step instead of on
+   * the list. Honoured once, when the catalog first makes the journeys
+   * renderable; an unknown id is ignored, and a plain #journeys visit
+   * keeps its old behaviour (list only, nothing opened, no scroll).
+   */
+  let journeyDeepLinkApplied = false;
+  function applyJourneyDeepLink() {
+    if (journeyDeepLinkApplied) return;
+    journeyDeepLinkApplied = true;
+    if (!Journeys) return;
+    let requested = null;
+    try {
+      requested = new URLSearchParams(window.location.search).get("journey");
+    } catch (err) {
+      requested = null;
+    }
+    if (!requested) return;
+    if (!Journeys.journeyById(journeyList(), requested)) return;
+    openJourneyId = requested;
+    renderJourneys();
+    scrollToJourneyStart();
+  }
+
   function initJourneys() {
     if (!el.journeys || !Journeys) return;
     if (UI && UI.bindFavoriteClicks && el.journeyTrail) {
@@ -946,8 +995,10 @@
     el.journeys.addEventListener("click", (e) => {
       const open = e.target.closest("[data-journey-open]");
       if (open) {
-        openJourneyId = openJourneyId === open.dataset.journeyOpen ? null : open.dataset.journeyOpen;
+        const opening = openJourneyId !== open.dataset.journeyOpen;
+        openJourneyId = opening ? open.dataset.journeyOpen : null;
         renderJourneys();
+        if (opening) scrollToJourneyStart();
         return;
       }
       if (e.target.closest("[data-journey-close]")) {
@@ -1743,6 +1794,7 @@
     initFilters();
     renderWhenReady({ preserveIndex: true });
     renderJourneys();
+    applyJourneyDeepLink();
   }
 
   function onCatalogFailed() {
@@ -1792,6 +1844,7 @@
     initFilters();
     renderWhenReady();
     renderJourneys();
+    applyJourneyDeepLink();
   } else {
     // The version select comes from the registry, not the catalog: fill
     // it now so the filters panel is complete while the catalog loads.

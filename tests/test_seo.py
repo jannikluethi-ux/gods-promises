@@ -249,11 +249,14 @@ class StaticSeoTests(unittest.TestCase):
                 # The shared signup block, exactly once, driven by subscribe.js.
                 self.assertEqual(text.count('id="subscribe-form"'), 1)
                 self.assertIn(f'<script src="{subscribe_src}" defer></script>', text)
-                # Journey link exactly when the feeling has a journey.
+                # Journey deep link exactly when the feeling has a
+                # journey: it lands on the homepage with that feeling's
+                # journey already open at its first step.
                 if page["journey_steps"]:
-                    self.assertIn('href="/#journeys"', text)
+                    self.assertIn(f'href="{site.feeling_journey_href(feeling)}"', text)
                     self.assertIn(f"“When you feel {feeling}” journey", text)
                 else:
+                    self.assertNotIn("/?journey=", text)
                     self.assertNotIn('href="/#journeys"', text)
                 # 3-4 related feeling pages, all real, never itself.
                 related_links = [href for href in doc.anchors

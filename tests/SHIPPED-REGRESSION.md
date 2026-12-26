@@ -1,5 +1,32 @@
 # Independent shipped-data and behavior regression
 
+## Baseline refresh — 2026-12-26 (app.js re-pin: journey opens at its starting point)
+
+Deliberate re-pin of one script hash for an owner-reported navigation fix
+(2026-12-26: tapping a journey at the bottom of the homepage appeared to do
+nothing, because the trail renders below the card grid, off-screen). The only
+pinned file that changes is `app.js`, and only inside the journeys section:
+a new `scrollToJourneyStart` (the open trail's head is scrolled into view,
+smooth unless prefers-reduced-motion, mirroring `revealScripture`), the card
+click handler scrolling only when a journey opens or switches (never on
+close), a new `applyJourneyDeepLink` honouring the feeling pages'
+`/?journey=<id>#journeys` links once the catalog lands, and `renderJourneys`
+now calling `renderJourneyTrail` unconditionally so closing a journey
+actually clears the trail (previously the stale trail stayed on screen —
+verified against the pre-change bytes in a VM harness). Every other
+behaviour hook is unchanged — `data-journey-open`, `data-theme`,
+`aria-expanded`, `aria-controls="journey-trail"`, the close/reset/step
+handlers, and the localStorage progress model in `js/journeys.js`
+(untouched) — and `tests/journeys.test.js` now boots the real `app.js` to
+assert the open/deep-link/scroll behaviour. The change's other files
+(`js/journeys.css` scroll-margin, `index.html` cache tokens, `sw.js` cache
+version, `scripts/build_site.py` feeling-page deep links) are not pinned
+here. Catalog data, metadata and the baseline commit are unchanged: still
+`f15552465ecf4ab20f7d514a7c9a0dc4ee33886a:promises-data.js`, SHA-256
+`45f2a0f7a4ac6d476bc5fd70896be1c718fe2b91bc80d3940bcebc14c2b8158e`, 1,197
+entries. New `app.js` SHA-256:
+`bcb3a806181dd03331b7f100110dc2c7076d69dc04b8517d3943508c874a94a4`.
+
 ## Baseline refresh — 2026-12-26 (app.js re-pin: "Dawn, made visible" homepage)
 
 Deliberate re-pin of one script hash for an owner-approved homepage redesign
