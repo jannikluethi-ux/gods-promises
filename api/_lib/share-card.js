@@ -1,5 +1,5 @@
 /**
- * Square share card for one verse: dawn mark, Newsreader serif wordmark and
+ * Square share card for one verse: dawn mark, Yellowtail script wordmark and
  * italic verse, gold reference, warm cream field. Used by /api/og and local
  * previews. Fonts are read from disk. No network and no secrets.
  */
@@ -53,6 +53,7 @@ function loadFonts() {
   fontCache = [
     { name: "Newsreader", data: fs.readFileSync(path.join(FONT_DIR, "Newsreader-Regular.ttf")), weight: 400, style: "normal" },
     { name: "Newsreader", data: fs.readFileSync(path.join(FONT_DIR, "Newsreader-Italic.ttf")), weight: 400, style: "italic" },
+    { name: "Yellowtail", data: fs.readFileSync(path.join(FONT_DIR, "Yellowtail-Regular.ttf")), weight: 400, style: "normal" },
   ];
   return fontCache;
 }
@@ -105,9 +106,9 @@ function cardElement(verse) {
             style: {
               display: "flex",
               marginLeft: "26px",
-              fontFamily: "Newsreader",
-              fontSize: "62px",
-              lineHeight: 1.05,
+              fontFamily: "Yellowtail",
+              fontSize: "96px",
+              lineHeight: 1.1,
               color: INK,
             },
           },
