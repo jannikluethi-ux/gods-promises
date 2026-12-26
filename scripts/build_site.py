@@ -39,6 +39,7 @@ OG_IMAGE_HEIGHT = 630
 SHARE_IMAGE_WIDTH = 1080
 SHARE_IMAGE_HEIGHT = 1080
 META_DESCRIPTION_LIMIT = 155
+TITLE_LIMIT = 70
 
 
 def html(value):
@@ -75,6 +76,105 @@ def meta_description(text, limit=META_DESCRIPTION_LIMIT):
     if not cut:
         cut = cleaned[: max(1, limit - 1)]
     return cut + "…"
+
+
+def _one_line(text):
+    return " ".join(str(text).split())
+
+
+def _first_sentence(text):
+    """First sentence of a text on one line (splits after ., ! or ?)."""
+    return re.split(r"(?<=[.!?])\s+", _one_line(text), maxsplit=1)[0]
+
+
+def verse_title(entry):
+    """'{Reference} — "{opening words of the verse}" | His Promise Daily'.
+
+    The opening is the first 6-9 words of the WEB text (fewer when the length
+    budget forces it), preferring a whole clause when one ends inside that
+    window. The brand segment is dropped only when even a short opening
+    cannot fit. A verse that itself opens with a quote keeps its own quote
+    instead of gaining a second one.
+    """
+    reference = entry["reference"]
+    words = _one_line(entry["text"]).split(" ")
+    widest = min(9, len(words))
+    preferred = widest
+    for count in range(4, widest + 1):
+        if words[count - 1].endswith((".", ";", ":")):
+            preferred = count
+            break
+    counts = [preferred] + [n for n in range(widest, 3, -1) if n != preferred]
+    for brand in (f" | {NAME}", ""):
+        for count in counts:
+            opening = " ".join(words[:count])
+            quoted = opening if opening.startswith(("“", '"')) else f'"{opening}"'
+            title = f"{reference} — {quoted}{brand}"
+            if len(title) <= TITLE_LIMIT:
+                return title
+    return f"{reference} — {' '.join(words[:3])}"
+
+
+def verse_description(entry):
+    """Verse text first (what searchers typed), then the explanation's opening.
+
+    The reference rides at the end as a citation so parallel passages with
+    identical text (e.g. Matthew 24:35 / Mark 13:31) stay unique. Falls back
+    to a fixed invitation when verse + explanation opening would make too
+    thin a description (very short verses).
+    """
+    reference = entry["reference"]
+    sentence = meta_description(_first_sentence(entry["explanation"]), 72)
+    verse = meta_description(entry["text"],
+                             META_DESCRIPTION_LIMIT - len(sentence) - len(reference) - 4)
+    candidate = f"{verse} {sentence} ({reference})"
+    if len(candidate) >= 110:
+        return candidate
+    tail = "Read what this promise means and why it matters — His Promise Daily."
+    verse = meta_description(entry["text"],
+                             META_DESCRIPTION_LIMIT - len(reference) - len(tail) - 4)
+    separator = " " if verse.endswith(("…", ".", "!", "?")) else ". "
+    return f"{reference}: {verse}{separator}{tail}"
+
+
+def _plural(count, word):
+    return word if count == 1 else word + "s"
+
+
+def listing_title(kind, value, count, page):
+    if kind == "books":
+        title = f"Bible Promises in {value} — {count} {_plural(count, 'Promise')} | {NAME}"
+    else:
+        label = value.replace("-", " ").title()
+        title = (f"Bible Promises About {label} — {count} {_plural(count, 'Verse')} "
+                 f"to Read | {NAME}")
+    if page > 1:
+        title = title.replace(f" | {NAME}", f" (Page {page}) | {NAME}")
+    return title
+
+
+def listing_description(kind, value, entries, page):
+    """'{N} Bible promises about/in {label}: {first references of this page}. …'
+
+    References shrink from 3 to 1 before the invitation tail is ever cut, so
+    the sentence stays whole; pagination pages cite their own first verses,
+    which also keeps every description unique.
+    """
+    count = len(entries)
+    start = (page - 1) * PAGE_SIZE
+    page_entries = entries[start:start + PAGE_SIZE]
+    if kind == "books":
+        lead = f"{count} Bible {_plural(count, 'promise')} in {value}: "
+    else:
+        lead = f"{count} Bible {_plural(count, 'promise')} about {value.replace('-', ' ')}: "
+    tail = (" Read each verse with a short explanation — and get one promise "
+            "in your inbox every morning.")
+    for take in (3, 2, 1):
+        refs = ", ".join(e["reference"] for e in page_entries[:take])
+        description = f"{lead}{refs}.{tail}"
+        if len(description) <= META_DESCRIPTION_LIMIT:
+            return description
+    return meta_description(f"{lead}{page_entries[0]['reference']}.{tail}")
 
 
 def publisher_org():
@@ -277,9 +377,8 @@ def page_shell(title, description, path, heading, content, root=ROOT, json_ld=No
 
 def verse_page(entry, books, root=ROOT):
     reference = entry["reference"]
-    title = f"{reference} — His Promise Daily"
-    # Prefix the reference so identical explanations stay unique in meta descriptions.
-    description = meta_description(f"{reference}. {entry['explanation']}")
+    title = verse_title(entry)
+    description = verse_description(entry)
     topics = "\n        ".join(
         f'<a class="tag" data-theme="{html(t)}" href="{html(listing_path("topics", t))}">{html(t.replace("-", " "))}</a>'
         for t in dict.fromkeys(entry["themes"]))
@@ -321,9 +420,8 @@ def listing_page(kind, value, entries, page, root=ROOT):
     label = value if kind == "books" else value.replace("-", " ")
     heading = f"Bible promises in {label}" if kind == "books" else f"Bible promises: {label}"
     suffix = "" if page == 1 else f" — Page {page}"
-    title = f"{heading}{suffix} (WEB) | {NAME}"
-    description = (f"Browse {count} Bible promise passages {'in' if kind == 'books' else 'about'} {label} "
-                   f"in the World English Bible (WEB), with short explanations. Page {page} of {pages}.")
+    title = listing_title(kind, value, count, page)
+    description = listing_description(kind, value, entries, page)
     start = (page - 1) * PAGE_SIZE
     items = "\n".join(f'<li><a href="{verse_path(e)}">{html(e["reference"])}</a></li>'
                        for e in entries[start:start + PAGE_SIZE])

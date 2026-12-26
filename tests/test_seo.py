@@ -246,17 +246,17 @@ class StaticSeoTests(unittest.TestCase):
         home = self.documents["index.html"]
         self.assertEqual(home.values["title"], [site.HOME_TITLE])
         self.assertEqual(home.metadata("description"), [site.HOME_DESCRIPTION])
-        # Verse pages carry Article JSON-LD with the truncated explanation description.
+        # Verse pages carry Article JSON-LD with the search-shaped title/description.
         verse = self.documents["verses/gen-1-28.html"]
         entry = next(e for e in self.records if e["id"] == "gen-1-28")
-        expected_desc = site.meta_description(f"{entry['reference']}. {entry['explanation']}")
-        self.assertEqual(verse.values["title"], [f"{entry['reference']} — His Promise Daily"])
+        expected_desc = site.verse_description(entry)
+        self.assertEqual(verse.values["title"], [site.verse_title(entry)])
         self.assertEqual(verse.metadata("description"), [expected_desc])
         self.assertEqual(verse.metadata("og:type"), ["article"])
         verse_html = (self.output / "verses/gen-1-28.html").read_text()
         verse_data = json.loads(verse_html.split(marker)[1].split("</script>")[0])
         self.assertEqual(verse_data["@type"], "Article")
-        self.assertEqual(verse_data["headline"], f"{entry['reference']} — His Promise Daily")
+        self.assertEqual(verse_data["headline"], site.verse_title(entry))
         self.assertEqual(verse_data["description"], expected_desc)
         self.assertEqual(verse_data["url"], site.canonical(site.verse_path(entry)))
         self.assertEqual(verse_data["image"], site.ORIGIN + site.share_image_path(entry))
@@ -309,7 +309,7 @@ class StaticSeoTests(unittest.TestCase):
         self.assertEqual(doc.values["explanation"], [malicious])
         self.assertNotIn("img", doc.tags)
         self.assertFalse(any("onmouseover" in attrs or "onerror" in attrs for attrs in doc.attributes))
-        self.assertEqual(doc.metadata("description"), [site.meta_description(f"{malicious}. {malicious}")])
+        self.assertEqual(doc.metadata("description"), [site.verse_description(entry)])
         encoded = site.json_script({"name": malicious})
         self.assertNotIn("</script>", encoded)
         self.assertNotIn("<", encoded)
