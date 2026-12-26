@@ -958,6 +958,33 @@ def feeling_path(feeling):
     return f"/feelings/{slug(feeling)}.html"
 
 
+def feeling_journey_id(feeling):
+    """The homepage journey id for a feeling, or None.
+
+    js/journeys.js buildJourneys names every feeling journey
+    "feeling-<feeling>", and the homepage opens it directly for a
+    ?journey=<id> link. The id is derived only when the feeling name is
+    a plain slug token, so a future study key that cannot form the id
+    safely falls back to the plain journeys anchor instead of emitting
+    a deep link that opens nothing. Whether a journey exists at all is
+    page["journey_steps"] — the same ranked count the JS builder
+    thresholds on, cross-checked by tests/feeling-pages.test.js.
+    """
+    if feeling and re.fullmatch(r"[a-z]+(?:-[a-z]+)*", feeling):
+        return f"feeling-{feeling}"
+    return None
+
+
+def feeling_journey_href(feeling):
+    """Where a feeling page's "Walk it as a journey" link points: the
+    homepage with that feeling's journey already open, or the plain
+    journeys anchor when no journey id can be derived safely."""
+    journey_id = feeling_journey_id(feeling)
+    if journey_id is None:
+        return "/#journeys"
+    return f"/?journey={journey_id}#journeys"
+
+
 def feeling_title(feeling, count):
     return f"Bible Verses for When You Feel {feeling.capitalize()} — {count} Promises | {NAME}"
 
@@ -994,7 +1021,7 @@ def feeling_page(page, root=ROOT):
     if page["journey_steps"]:
         journey = f'''<section class="feeling-journey" aria-labelledby="feeling-journey-heading">
         <h2 id="feeling-journey-heading">Walk it as a journey</h2>
-        <p>The homepage carries a <a href="/#journeys">“When you feel {html(feeling)}” journey</a>: {page['journey_steps']} of these promises in order, one step at a time, with your place kept on this device.</p>
+        <p>The homepage carries a <a href="{feeling_journey_href(feeling)}">“When you feel {html(feeling)}” journey</a>: {page['journey_steps']} of these promises in order, one step at a time, with your place kept on this device.</p>
       </section>
       '''
     related = "\n        ".join(

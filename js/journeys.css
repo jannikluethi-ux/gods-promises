@@ -131,6 +131,12 @@
   outline-offset: 2px;
 }
 
+#journey-trail {
+  /* Clears the sticky header when a journey opens and its head is
+     scrolled into view — the same offset the reading card uses. */
+  scroll-margin-top: 5rem;
+}
+
 .journey-trail {
   --journey-topic: #bd8f3e;
   margin-top: 0.5rem;

@@ -42,8 +42,9 @@ if (!fs.existsSync(feelingsDir)) {
   execFileSync('python3', [path.join(ROOT, 'scripts', 'build_site.py')], { cwd: ROOT, stdio: 'pipe' });
 }
 
+const allJourneys = Journeys.buildJourneys(promises);
 const journeyFeelings = new Set(
-  Journeys.buildJourneys(promises).filter((j) => j.kind === 'feeling').map((j) => j.key)
+  allJourneys.filter((j) => j.kind === 'feeling').map((j) => j.key)
 );
 
 let pages = 0;
@@ -68,8 +69,22 @@ for (const feeling of Object.keys(Studies.FEELINGS)) {
   assert.ok(html.includes('<title>Bible Verses for When You Feel ' +
     feeling[0].toUpperCase() + feeling.slice(1) + ' — ' + shown + ' Promises | His Promise Daily</title>'),
     feeling + ': title follows the feeling-page pattern');
-  assert.equal(html.includes('href="/#journeys"'), journeyFeelings.has(feeling),
-    feeling + ': journey link present exactly when a journey exists');
+  /* The journey link deep-links to the homepage with this feeling's own
+     journey open (/?journey=<id>#journeys) — the id asserted here is the
+     real journey's, taken from the engine's build, not a re-derived
+     string — and it is present exactly when a journey exists. */
+  const journey = Journeys.journeyById(allJourneys, 'feeling-' + feeling);
+  assert.equal(journey !== null, journeyFeelings.has(feeling),
+    feeling + ': journey lookup agrees with the journey set');
+  if (journey) {
+    assert.ok(html.includes('href="/?journey=' + journey.id + '#journeys"'),
+      feeling + ': journey link deep-links to its own journey');
+    assert.ok(!html.includes('href="/#journeys"'),
+      feeling + ': no bare journeys anchor remains');
+  } else {
+    assert.ok(!html.includes('/?journey='), feeling + ': no journey deep link without a journey');
+    assert.ok(!html.includes('href="/#journeys"'), feeling + ': no journey link without a journey');
+  }
 }
 assert.ok(pages > 0, 'at least one feeling page is generated');
 
