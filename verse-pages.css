@@ -98,6 +98,36 @@ body.page-browse {
   margin: 1.15rem 0 0;
 }
 
+/* The wallpaper download is Share's quiet twin: same pill, an anchor. */
+.page-verse .wallpaper-link {
+  display: inline-flex;
+  align-items: center;
+  height: 2.6rem;
+  margin-left: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  color: var(--accent);
+  background: var(--paper-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  vertical-align: top;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.page-verse .wallpaper-link:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-wash);
+}
+
+.page-verse .wallpaper-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 /* —— Explanation: a quieter register. Left-aligned, smaller, muted,
    set apart in a tinted block under a soft gold rule so the verse
    always reads first. —— */
