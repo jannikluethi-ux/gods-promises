@@ -184,6 +184,24 @@ class StaticSeoTests(unittest.TestCase):
                     self.assertEqual(doc.metadata("og:image:width"), [str(site.OG_IMAGE_WIDTH)])
                     self.assertEqual(doc.metadata("og:image:height"), [str(site.OG_IMAGE_HEIGHT)])
 
+    def test_title_quote_overrides_are_verbatim_web_text(self):
+        # Every hand-picked title quote must be a verbatim substring of the
+        # entry's WEB text (only the first letter's case may differ) - no
+        # paraphrase and no wording from any other translation.
+        by_id = {entry["id"]: entry for entry in self.records}
+        self.assertEqual(len(site.TITLE_QUOTE_OVERRIDES), 50)
+        for entry_id, clause in site.TITLE_QUOTE_OVERRIDES.items():
+            with self.subTest(override=entry_id):
+                self.assertIn(entry_id, by_id)
+                text = " ".join(by_id[entry_id]["text"].split())
+                variants = {clause, clause[:1].lower() + clause[1:],
+                            clause[:1].upper() + clause[1:]}
+                self.assertTrue(any(v in text for v in variants),
+                                f"{clause!r} is not verbatim WEB text for {entry_id}")
+                title = site.verse_title(by_id[entry_id])
+                self.assertIn(f'"{clause}"', title)
+                self.assertLessEqual(len(title), site.TITLE_LIMIT)
+
     def test_all_pages_reachable_by_ordinary_links_and_assets_exist(self):
         seen, pending = set(), ["index.html"]
         while pending:

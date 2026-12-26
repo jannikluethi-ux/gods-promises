@@ -87,6 +87,69 @@ def _first_sentence(text):
     return re.split(r"(?<=[.!?])\s+", _one_line(text), maxsplit=1)[0]
 
 
+# Hand-picked title quotes for the 50 highest-traffic verse pages (Search
+# Console, last 3 months to 2026-12-25). The automatic opening-words quote
+# buries the recognisable line of famous passages mid-passage, so for these
+# pages the quote is the passage's best-known clause instead. Every clause is
+# a verbatim substring of the entry's WEB text (first letter may be
+# capitalised, trailing punctuation dropped) - never a paraphrase and never
+# KJV wording. test_seo.py enforces the verbatim rule. Where a clause cannot
+# fit the title budget with the brand segment, the brand is dropped, exactly
+# as the automatic path already does for long openings.
+TITLE_QUOTE_OVERRIDES = {
+    "1co-13-4-8": "Love is patient and is kind",
+    "num-6-24-26": "The LORD bless you, and keep you",
+    "1co-6-19-20": "Your body is a temple of the Holy Spirit",
+    "isa-49-24-26": "I will save your children",
+    "2ti-4-7-8": "I have fought the good fight",
+    "isa-55-8-9": "My thoughts are not your thoughts",
+    "php-4-11-13": "I can do all things through Christ",
+    "1co-16-13-14": "Stand firm in the faith",
+    "rom-5-3-5": "Hope doesn’t disappoint us",
+    "jhn-3-3-5": "Unless one is born anew",
+    "eph-1-13-14": "Sealed with the promised Holy Spirit",
+    "2co-12-9-10": "My grace is sufficient for you",
+    "psa-27-13-14": "Wait for the LORD",
+    "mat-28-18-20": "I am with you always",
+    "hab-3-17-19": "I will rejoice in the LORD",
+    "eph-4-22-24": "Put on the new man",
+    "jer-9-23-24": "Let him who glories glory in this",
+    "heb-8-10-12": "I will be their God",
+    "eph-2-8-10": "By grace you have been saved through faith",
+    "deu-6-4-5": "Hear, Israel: The LORD is our God",
+    "1pe-1-18-19": "With precious blood",
+    "php-4-6-7": "In nothing be anxious",
+    "eph-3-16-19": "Rooted and grounded in love",
+    "isa-45-2-3": "I will go before you",
+    "deu-31-8": "He will not fail you nor forsake you",
+    "jas-4-6-8": "Draw near to God, and he will draw near to you",
+    "psa-3-5-6": "For the LORD sustains me",
+    "gen-9-12-16": "I set my rainbow in the cloud",
+    "mat-25-40": "You did it to one of the least of these",
+    "2co-4-16-18": "Our inward person is renewed day by day",
+    "rev-12-10-11": "They overcame him because of the Lamb’s blood",
+    "mat-7-24-25": "A wise man who built his house on the rock",
+    "isa-61-10-11": "He has clothed me with the garments of salvation",
+    "isa-49-8-10": "They shall not hunger nor thirst",
+    "jer-31-16-17": "There is hope for your latter end",
+    "jer-17-7-8": "Blessed is the man who trusts in the LORD",
+    "mat-16-18-19": "The gates of Hades will not prevail against it",
+    "1ti-6-12": "Fight the good fight of faith",
+    "php-3-20-21": "Our citizenship is in heaven",
+    "psa-43-3-5": "Hope in God! For I shall still praise him",
+    "isa-41-8-10": "Don’t you be afraid, for I am with you",
+    "mat-18-19-20": "Two or three are gathered together in my name",
+    "jhn-13-34-35": "A new commandment I give to you",
+    "heb-13-20-21": "Now may the God of peace",
+    "isa-58-9-11": "The LORD will guide you continually",
+    "psa-144-1-2": "Blessed be the LORD, my rock",
+    "jhn-15-12-13": "Greater love has no one than this",
+    "rom-8-26-27": "The Spirit also helps our weaknesses",
+    "isa-40-28-31": "They will mount up with wings like eagles",
+    "jas-1-19-20": "Be swift to hear, slow to speak, and slow to anger",
+}
+
+
 def verse_title(entry):
     """'{Reference} — "{opening words of the verse}" | His Promise Daily'.
 
@@ -94,9 +157,18 @@ def verse_title(entry):
     budget forces it), preferring a whole clause when one ends inside that
     window. The brand segment is dropped only when even a short opening
     cannot fit. A verse that itself opens with a quote keeps its own quote
-    instead of gaining a second one.
+    instead of gaining a second one. Entries in TITLE_QUOTE_OVERRIDES use
+    their hand-picked clause instead of the automatic opening.
     """
     reference = entry["reference"]
+    override = TITLE_QUOTE_OVERRIDES.get(entry["id"])
+    if override:
+        quoted = override if override.startswith(("“", '"')) else f'"{override}"'
+        for brand in (f" | {NAME}", ""):
+            title = f"{reference} — {quoted}{brand}"
+            if len(title) <= TITLE_LIMIT:
+                return title
+        return f"{reference} — {quoted}"
     words = _one_line(entry["text"]).split(" ")
     widest = min(9, len(words))
     preferred = widest
@@ -124,6 +196,20 @@ def verse_description(entry):
     thin a description (very short verses).
     """
     reference = entry["reference"]
+    override = TITLE_QUOTE_OVERRIDES.get(entry["id"])
+    if override:
+        # Open with the hand-picked clause (what searchers typed), then the
+        # explanation's opening; the citation keeps the description unique.
+        sentence = meta_description(
+            _first_sentence(entry["explanation"]),
+            min(72, META_DESCRIPTION_LIMIT - len(override) - len(reference) - 4))
+        separator = " " if override.endswith((".", "!", "?")) else ". "
+        candidate = f"{override}{separator}{sentence} ({reference})"
+        if len(candidate) >= 110:
+            return candidate
+        tail = "Read what this promise means and why it matters — His Promise Daily."
+        separator = " " if override.endswith((".", "!", "?")) else ". "
+        return f"{reference}: {override}{separator}{tail}"
     sentence = meta_description(_first_sentence(entry["explanation"]), 72)
     verse = meta_description(entry["text"],
                              META_DESCRIPTION_LIMIT - len(sentence) - len(reference) - 4)
