@@ -124,7 +124,7 @@ function handlerFor(fetch, resend, extra) {
   assert.match(sentPayload[1].html, /Good morning\./);
   assert.doesNotMatch(sentPayload[1].html, /Good morning, two/);
   assert.match(sentPayload[0].html, /His Promise Daily/);
-  assert.match(sentPayload[0].html, /#9c7218/);
+  assert.match(sentPayload[0].html, /#a86400/);
   assert.match(sentPayload[0].html, /font-style:italic/);
   assert.match(sentPayload[0].html, /hpd-wordmark\.png/);
   assert.match(sentPayload[0].text, /Unsubscribe from the morning promise/);

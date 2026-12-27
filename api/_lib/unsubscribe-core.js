@@ -35,7 +35,7 @@ function page(title, body) {
     main { max-width: 34rem; margin: 0 auto; padding: 4rem 1.5rem; }
     h1 { font-weight: 400; font-size: 1.8rem; }
     p, a { font-family: Arial, Helvetica, sans-serif; color: #4a3f30; line-height: 1.55; }
-    a { color: #9c7218; }
+    a { color: #a86400; }
   </style>
 </head>
 <body>

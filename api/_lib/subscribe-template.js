@@ -69,7 +69,7 @@ function renderSubscribeConfirmEmail(input) {
                 <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto;">
                   <tr>
                     <td align="center">
-                      <a href="${escapeHtml(confirmUrl)}" target="_blank" style="display:inline-block;background-color:#9c7218;border:1px solid #9c7218;border-radius:999px;color:#fffdf7;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;line-height:16px;letter-spacing:0.02em;padding:16px 28px;text-align:center;text-decoration:none;">
+                      <a href="${escapeHtml(confirmUrl)}" target="_blank" style="display:inline-block;background-color:#a86400;border:1px solid #a86400;border-radius:999px;color:#fffdf7;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;line-height:16px;letter-spacing:0.02em;padding:16px 28px;text-align:center;text-decoration:none;">
                         Confirm subscription
                       </a>
                     </td>
@@ -81,7 +81,7 @@ function renderSubscribeConfirmEmail(input) {
               <td align="left" valign="top" bgcolor="#fffdf7" class="email-pad" style="background-color:#fffdf7;padding:8px 40px 28px;">
                 <p style="margin:16px 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.55;color:#6f6152;">
                   If the button doesn’t work, copy this link into your browser:<br>
-                  <a href="${escapeHtml(confirmUrl)}" target="_blank" style="color:#9c7218;text-decoration:underline;">${escapeHtml(confirmUrl)}</a>
+                  <a href="${escapeHtml(confirmUrl)}" target="_blank" style="color:#a86400;text-decoration:underline;">${escapeHtml(confirmUrl)}</a>
                 </p>
                 <p style="margin:12px 0 0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.55;color:#6f6152;">
                   Every morning email carries an unsubscribe link that works without signing in.
@@ -91,7 +91,7 @@ function renderSubscribeConfirmEmail(input) {
             <tr>
               <td align="center" valign="top" bgcolor="#f4ecd7" class="email-pad" style="background-color:#f4ecd7;padding:24px 32px 28px;border-top:1px solid #e0d2ac;">
                 <p style="margin:0 0 8px;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.55;color:#6f6152;">
-                  <a href="${escapeHtml(ORIGIN)}" target="_blank" style="color:#9c7218;text-decoration:underline;">hispromisedaily.com</a>
+                  <a href="${escapeHtml(ORIGIN)}" target="_blank" style="color:#a86400;text-decoration:underline;">hispromisedaily.com</a>
                 </p>
                 <p style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.55;color:#6f6152;">
                   His Promise Daily · Jannik Luethi
