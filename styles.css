@@ -2390,6 +2390,36 @@ html[data-theme="dusk"] .hero-mark {
   flex: none;
 }
 
+/* Header social cluster: icon-only Instagram/Pinterest links on the right
+   side of the header bar, next to the theme controls. Stays visible when
+   the bar wraps on narrow screens. Colours come from the theme variables,
+   so it works in dawn and dusk alike. */
+.header-social {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+
+.header-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+  border-radius: 999px;
+  color: var(--ink-muted);
+  line-height: 0;
+}
+
+.header-social a:hover {
+  color: var(--accent);
+}
+
+.header-social .social-icon {
+  margin-right: 0;
+  vertical-align: middle;
+}
+
 .site-footer .footer-support {
   color: var(--ink-faint);
 }
